@@ -1,0 +1,561 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/your-org/subagent-orchestration/schemas/orchestrator-plan.schema.json",
+  "title": "Orchestrator Synthesis Artifact",
+  "description": "Schema for Orchestrator Agent synthesis output combining all agent results into unified project plan",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["metadata", "content"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Artifact metadata for tracking and validation",
+      "required": [
+        "agent_role",
+        "schema_version",
+        "timestamp",
+        "project_id",
+        "model_used"
+      ],
+      "properties": {
+        "agent_role": {
+          "type": "string",
+          "description": "Agent role that produced this artifact",
+          "enum": ["orchestrator"],
+          "example": "orchestrator"
+        },
+        "agent_id": {
+          "type": "string",
+          "description": "Unique identifier for this agent instance",
+          "pattern": "^orchestrator-[0-9]{3,}$",
+          "example": "orchestrator-001"
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "Version of this schema used for validation",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "example": "1.0.0"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when artifact was created",
+          "example": "2025-01-01T12:00:00Z"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project identifier this artifact belongs to",
+          "minLength": 1,
+          "example": "blog-platform-001"
+        },
+        "model_used": {
+          "type": "string",
+          "description": "Claude model used for orchestration",
+          "pattern": "^claude-(opus|sonnet|haiku)-[0-9]",
+          "example": "claude-sonnet-4.5-20250514"
+        },
+        "tool_calls_used": {
+          "type": "integer",
+          "description": "Number of tool calls used by orchestrator",
+          "minimum": 0,
+          "maximum": 50,
+          "example": 5
+        },
+        "total_execution_time_seconds": {
+          "type": "number",
+          "description": "Total orchestration execution time",
+          "minimum": 0,
+          "example": 45.3
+        }
+      },
+      "additionalProperties": false
+    },
+    "content": {
+      "type": "object",
+      "description": "Unified project plan synthesized from all agents",
+      "required": ["project_summary", "agents_spawned", "synthesis"],
+      "properties": {
+        "project_summary": {
+          "type": "object",
+          "description": "High-level project overview",
+          "required": ["name", "type", "description", "goals"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Project name",
+              "minLength": 3,
+              "maxLength": 100,
+              "example": "Personal Blog Platform"
+            },
+            "type": {
+              "type": "string",
+              "enum": ["web_application", "api_service", "ml_pipeline", "mobile_app", "documentation_site", "other"],
+              "description": "Project type",
+              "example": "web_application"
+            },
+            "description": {
+              "type": "string",
+              "description": "Project description",
+              "minLength": 20,
+              "maxLength": 1000,
+              "example": "A full-stack blog platform with user authentication, article CRUD, comments, tags, and user profiles. Built with Next.js, React, Tailwind CSS, Node.js, and PostgreSQL."
+            },
+            "goals": {
+              "type": "array",
+              "description": "Project goals and requirements",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 300
+              },
+              "example": ["Enable users to write and publish blog articles", "Support comments and discussions", "Implement user authentication and profiles", "Provide tag-based article organization"]
+            },
+            "tech_stack": {
+              "type": "object",
+              "description": "Technology stack summary",
+              "properties": {
+                "frontend": {
+                  "type": "string",
+                  "description": "Frontend technologies",
+                  "example": "Next.js 14, React, Tailwind CSS, TypeScript"
+                },
+                "backend": {
+                  "type": "string",
+                  "description": "Backend technologies",
+                  "example": "Node.js, TypeScript, Express"
+                },
+                "database": {
+                  "type": "string",
+                  "description": "Database system",
+                  "example": "PostgreSQL"
+                },
+                "authentication": {
+                  "type": "string",
+                  "description": "Auth solution",
+                  "example": "NextAuth.js with JWT"
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "agents_spawned": {
+          "type": "array",
+          "description": "Agents that were spawned for this project",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["agent_role", "agent_id", "model_used", "artifact_path"],
+            "properties": {
+              "agent_role": {
+                "type": "string",
+                "enum": ["research", "ux_designer", "frontend_developer", "backend_developer", "qa"],
+                "description": "Agent role",
+                "example": "research"
+              },
+              "agent_id": {
+                "type": "string",
+                "description": "Agent instance ID",
+                "minLength": 5,
+                "maxLength": 100,
+                "example": "research-001"
+              },
+              "model_used": {
+                "type": "string",
+                "description": "Claude model used for this agent",
+                "pattern": "^claude-(opus|sonnet|haiku)-[0-9]",
+                "example": "claude-sonnet-4-20250514"
+              },
+              "delegation_summary": {
+                "type": "string",
+                "description": "Brief summary of what agent was asked to do",
+                "minLength": 20,
+                "maxLength": 500,
+                "example": "Research authentication solutions for Next.js with JWT and OAuth providers"
+              },
+              "tool_calls_used": {
+                "type": "integer",
+                "description": "Tool calls used by this agent",
+                "minimum": 0,
+                "example": 10
+              },
+              "execution_time_seconds": {
+                "type": "number",
+                "description": "Agent execution time",
+                "minimum": 0,
+                "example": 12.5
+              },
+              "artifact_path": {
+                "type": "string",
+                "description": "Path to agent's output artifact",
+                "minLength": 5,
+                "maxLength": 300,
+                "example": "artifacts/blog-platform-001/research-20250101-120000-abc123.json"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["success", "partial_success", "failure"],
+                "description": "Agent execution status",
+                "example": "success"
+              },
+              "notes": {
+                "type": "string",
+                "description": "Any notes about agent execution",
+                "maxLength": 500,
+                "example": "Agent exceeded typical tool budget but produced comprehensive research"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "synthesis": {
+          "type": "object",
+          "description": "Synthesized results from all agents",
+          "required": ["integration_points", "recommendations", "next_steps"],
+          "properties": {
+            "integration_points": {
+              "type": "array",
+              "description": "How agent outputs connect and integrate",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["from_agent", "to_agent", "integration"],
+                "properties": {
+                  "from_agent": {
+                    "type": "string",
+                    "enum": ["research", "ux_designer", "frontend_developer", "backend_developer", "qa"],
+                    "description": "Source agent",
+                    "example": "research"
+                  },
+                  "to_agent": {
+                    "type": "string",
+                    "enum": ["research", "ux_designer", "frontend_developer", "backend_developer", "qa"],
+                    "description": "Target agent",
+                    "example": "backend_developer"
+                  },
+                  "integration": {
+                    "type": "string",
+                    "description": "How outputs integrate",
+                    "minLength": 20,
+                    "maxLength": 1000,
+                    "example": "Research Agent recommended NextAuth.js for authentication. Backend Developer should implement JWT-based auth with NextAuth.js API routes, using bcrypt for password hashing and httpOnly cookies for token storage."
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": ["critical", "high", "medium", "low"],
+                    "description": "Integration priority",
+                    "example": "high"
+                  },
+                  "dependencies": {
+                    "type": "array",
+                    "description": "What must be completed first",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": ["Backend API endpoints must be implemented before frontend integration"]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "recommendations": {
+              "type": "array",
+              "description": "Key recommendations synthesized from agents",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["recommendation", "source_agents", "rationale"],
+                "properties": {
+                  "recommendation": {
+                    "type": "string",
+                    "description": "Specific recommendation",
+                    "minLength": 20,
+                    "maxLength": 500,
+                    "example": "Use NextAuth.js for authentication with JWT tokens and OAuth providers"
+                  },
+                  "source_agents": {
+                    "type": "array",
+                    "description": "Which agents provided this recommendation",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "enum": ["research", "ux_designer", "frontend_developer", "backend_developer", "qa"]
+                    },
+                    "example": ["research", "backend_developer"]
+                  },
+                  "rationale": {
+                    "type": "string",
+                    "description": "Why this is recommended",
+                    "minLength": 30,
+                    "maxLength": 1000,
+                    "example": "NextAuth.js provides seamless Next.js integration, supports multiple OAuth providers, handles secure JWT token management, and has strong community support. This aligns with the project's requirement for social login and the technical stack choice of Next.js."
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": ["critical", "high", "medium", "low"],
+                    "description": "Implementation priority",
+                    "example": "high"
+                  },
+                  "alternatives_considered": {
+                    "type": "array",
+                    "description": "Alternative approaches that were evaluated",
+                    "items": {
+                      "type": "string",
+                      "minLength": 10,
+                      "maxLength": 300
+                    },
+                    "example": ["Auth0 (more features but paid service)", "Supabase Auth (simpler but less flexible)"]
+                  },
+                  "trade_offs": {
+                    "type": "array",
+                    "description": "Trade-offs with this recommendation",
+                    "items": {
+                      "type": "string",
+                      "minLength": 10,
+                      "maxLength": 300
+                    },
+                    "example": ["Requires learning NextAuth.js configuration", "JWT tokens need careful expiration handling"]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "conflicts_resolved": {
+              "type": "array",
+              "description": "Conflicts between agent recommendations and how they were resolved",
+              "items": {
+                "type": "object",
+                "required": ["conflict", "agents_involved", "resolution"],
+                "properties": {
+                  "conflict": {
+                    "type": "string",
+                    "description": "Description of the conflict",
+                    "minLength": 20,
+                    "maxLength": 500,
+                    "example": "Research Agent recommended Zustand for state management, but Frontend Developer Agent suggested Redux for team familiarity"
+                  },
+                  "agents_involved": {
+                    "type": "array",
+                    "description": "Agents with conflicting recommendations",
+                    "minItems": 2,
+                    "items": {
+                      "type": "string",
+                      "enum": ["research", "ux_designer", "frontend_developer", "backend_developer", "qa"]
+                    },
+                    "example": ["research", "frontend_developer"]
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "description": "How conflict was resolved",
+                    "minLength": 30,
+                    "maxLength": 1000,
+                    "example": "Chose Zustand based on project simplicity needs and long-term maintenance benefits. Research shows Zustand has minimal learning curve (2-day ramp-up) and reduces boilerplate significantly compared to Redux. For this moderate-complexity project, simplicity outweighs team familiarity."
+                  },
+                  "rationale": {
+                    "type": "string",
+                    "description": "Why this resolution was chosen",
+                    "minLength": 20,
+                    "maxLength": 500,
+                    "example": "Project complexity doesn't justify Redux overhead. Team can learn Zustand quickly. Future maintenance benefits outweigh short-term familiarity."
+                  }
+                }
+              }
+            },
+            "architecture_overview": {
+              "type": "object",
+              "description": "Unified architecture combining all perspectives",
+              "properties": {
+                "system_architecture": {
+                  "type": "string",
+                  "description": "High-level system architecture",
+                  "minLength": 50,
+                  "maxLength": 2000,
+                  "example": "Full-stack Next.js application with SSR/SSG for article pages, CSR for interactive features. Frontend built with React + Tailwind, state managed with Context API for auth and SWR for server data. Backend API routes in Next.js handle authentication (NextAuth.js) and data operations. PostgreSQL database with Prisma ORM. Deployed on Vercel with automatic preview deployments."
+                },
+                "data_flow": {
+                  "type": "string",
+                  "description": "How data flows through the system",
+                  "minLength": 50,
+                  "maxLength": 1000,
+                  "example": "User actions trigger frontend events → Frontend makes API calls to Next.js API routes → API routes authenticate via NextAuth.js JWT validation → API routes query PostgreSQL via Prisma → Data returned to frontend → SWR caches responses → React components render updated UI"
+                },
+                "security_architecture": {
+                  "type": "string",
+                  "description": "Security approach across the system",
+                  "minLength": 50,
+                  "maxLength": 1000,
+                  "example": "Authentication with JWT access tokens (15min expiry) and refresh tokens (7 days). Passwords hashed with bcrypt (12 rounds). CSRF protection on state-changing operations. Input validation on both client and server. SQL injection prevention via Prisma parameterized queries. XSS prevention via React's built-in escaping and Content Security Policy headers."
+                },
+                "performance_strategy": {
+                  "type": "string",
+                  "description": "Performance optimization approach",
+                  "minLength": 50,
+                  "maxLength": 1000,
+                  "example": "SSG for article pages with ISR (revalidate every 60s) for freshness. Automatic code splitting per route in Next.js. Image optimization with Next.js Image component. SWR provides client-side caching and revalidation. Database queries optimized with indexes on user_id, created_at, and tag columns."
+                }
+              }
+            },
+            "next_steps": {
+              "type": "array",
+              "description": "Prioritized implementation phases",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["phase", "tasks", "estimated_duration"],
+                "properties": {
+                  "phase": {
+                    "type": "string",
+                    "description": "Phase name",
+                    "minLength": 5,
+                    "maxLength": 100,
+                    "example": "Phase 1: Foundation"
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Phase description",
+                    "minLength": 20,
+                    "maxLength": 500,
+                    "example": "Set up project infrastructure, authentication, and database schema"
+                  },
+                  "tasks": {
+                    "type": "array",
+                    "description": "Tasks in this phase",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": ["task", "owner"],
+                      "properties": {
+                        "task": {
+                          "type": "string",
+                          "description": "Task description",
+                          "minLength": 10,
+                          "maxLength": 300,
+                          "example": "Initialize Next.js 14 project with TypeScript and Tailwind CSS"
+                        },
+                        "owner": {
+                          "type": "string",
+                          "enum": ["frontend", "backend", "fullstack", "devops", "qa"],
+                          "description": "Who implements this task",
+                          "example": "fullstack"
+                        },
+                        "dependencies": {
+                          "type": "array",
+                          "description": "Tasks that must complete first",
+                          "items": {
+                            "type": "string"
+                          },
+                          "example": []
+                        },
+                        "estimated_hours": {
+                          "type": "number",
+                          "description": "Estimated effort in hours",
+                          "minimum": 0,
+                          "example": 4
+                        }
+                      }
+                    }
+                  },
+                  "estimated_duration": {
+                    "type": "string",
+                    "description": "Estimated phase duration",
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "example": "3-5 days"
+                  },
+                  "success_criteria": {
+                    "type": "array",
+                    "description": "How to know phase is complete",
+                    "items": {
+                      "type": "string",
+                      "minLength": 10,
+                      "maxLength": 200
+                    },
+                    "example": ["Users can register and login", "Database schema is created and migrated", "Authentication is tested and working"]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "risks_and_mitigations": {
+              "type": "array",
+              "description": "Identified risks and how to mitigate them",
+              "items": {
+                "type": "object",
+                "required": ["risk", "severity", "mitigation"],
+                "properties": {
+                  "risk": {
+                    "type": "string",
+                    "description": "Risk description",
+                    "minLength": 20,
+                    "maxLength": 300,
+                    "example": "JWT token security if localStorage is used"
+                  },
+                  "severity": {
+                    "type": "string",
+                    "enum": ["critical", "high", "medium", "low"],
+                    "description": "Risk severity",
+                    "example": "high"
+                  },
+                  "likelihood": {
+                    "type": "string",
+                    "enum": ["high", "medium", "low"],
+                    "description": "Likelihood of occurrence",
+                    "example": "medium"
+                  },
+                  "mitigation": {
+                    "type": "string",
+                    "description": "How to mitigate this risk",
+                    "minLength": 20,
+                    "maxLength": 500,
+                    "example": "Store JWT tokens in httpOnly secure cookies instead of localStorage to prevent XSS attacks. NextAuth.js handles this by default."
+                  }
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "quality_assessment": {
+          "type": "object",
+          "description": "Quality metrics for this orchestration",
+          "properties": {
+            "agents_completed_successfully": {
+              "type": "integer",
+              "description": "Number of agents that completed successfully",
+              "minimum": 0,
+              "example": 4
+            },
+            "total_agents_spawned": {
+              "type": "integer",
+              "description": "Total agents spawned",
+              "minimum": 1,
+              "example": 4
+            },
+            "average_tool_budget_utilization": {
+              "type": "number",
+              "description": "Average percentage of tool budget used",
+              "minimum": 0,
+              "maximum": 200,
+              "example": 85.5
+            },
+            "artifacts_validated": {
+              "type": "boolean",
+              "description": "Whether all artifacts passed schema validation",
+              "example": true
+            },
+            "orchestration_quality_score": {
+              "type": "number",
+              "description": "Overall quality score (1-5)",
+              "minimum": 1,
+              "maximum": 5,
+              "example": 4.5
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,306 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/your-org/subagent-orchestration/schemas/research-artifact.schema.json",
+  "title": "Research Agent Artifact",
+  "description": "Schema for Research Agent output artifacts containing technology research, best practices, and actionable recommendations",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["metadata", "content"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Artifact metadata for tracking and validation",
+      "required": [
+        "agent_role",
+        "schema_version",
+        "timestamp",
+        "project_id",
+        "model_used"
+      ],
+      "properties": {
+        "agent_role": {
+          "type": "string",
+          "description": "Agent role that produced this artifact",
+          "enum": ["research"],
+          "example": "research"
+        },
+        "agent_id": {
+          "type": "string",
+          "description": "Unique identifier for this agent instance",
+          "pattern": "^research-[0-9]{3,}$",
+          "example": "research-001"
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "Version of this schema used for validation",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "example": "1.0.0"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when artifact was created",
+          "example": "2025-01-01T12:00:00Z"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project identifier this artifact belongs to",
+          "minLength": 1,
+          "example": "blog-platform-001"
+        },
+        "model_used": {
+          "type": "string",
+          "description": "Claude model used for generation",
+          "pattern": "^claude-(opus|sonnet|haiku)-[0-9]",
+          "example": "claude-sonnet-4-20250514"
+        },
+        "tool_calls_used": {
+          "type": "integer",
+          "description": "Number of tool calls used by agent",
+          "minimum": 0,
+          "maximum": 50,
+          "example": 10
+        }
+      },
+      "additionalProperties": false
+    },
+    "content": {
+      "type": "object",
+      "description": "Research findings and recommendations",
+      "required": ["summary", "sources", "recommendations"],
+      "properties": {
+        "summary": {
+          "type": "string",
+          "description": "High-level overview of research findings",
+          "minLength": 100,
+          "maxLength": 2000,
+          "example": "Research into authentication solutions for Next.js applications reveals three primary approaches: NextAuth.js for integrated OAuth, Auth0 for enterprise features, and Supabase Auth for simplicity. For this SaaS application with RBAC requirements, NextAuth.js provides the best balance of features, community support, and flexibility."
+        },
+        "sources": {
+          "type": "array",
+          "description": "Authoritative sources consulted during research",
+          "minItems": 3,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["title", "url", "relevance", "key_findings"],
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Source title or article name",
+                "minLength": 5,
+                "maxLength": 200,
+                "example": "NextAuth.js Documentation - Introduction"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "description": "URL to source",
+                "example": "https://next-auth.js.org/getting-started/introduction"
+              },
+              "relevance": {
+                "type": "string",
+                "description": "How relevant this source is to the research objective",
+                "enum": ["high", "medium", "low"],
+                "example": "high"
+              },
+              "key_findings": {
+                "type": "string",
+                "description": "Key information extracted from this source",
+                "minLength": 50,
+                "maxLength": 1000,
+                "example": "NextAuth.js supports OAuth 2.0 providers (Google, GitHub, etc.), built-in JWT and database session strategies, and integrates seamlessly with Next.js API routes. Version 4+ includes TypeScript support and improved security defaults."
+              },
+              "date_accessed": {
+                "type": "string",
+                "format": "date",
+                "description": "Date when source was accessed",
+                "example": "2025-01-01"
+              },
+              "source_type": {
+                "type": "string",
+                "description": "Type of source",
+                "enum": ["official_documentation", "tutorial", "article", "research_paper", "case_study", "forum", "blog"],
+                "example": "official_documentation"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "recommendations": {
+          "type": "array",
+          "description": "Actionable recommendations based on research",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "required": ["recommendation", "rationale", "priority"],
+            "properties": {
+              "recommendation": {
+                "type": "string",
+                "description": "Specific recommendation",
+                "minLength": 20,
+                "maxLength": 500,
+                "example": "Use NextAuth.js v4+ for authentication with JWT session strategy and OAuth providers (Google, GitHub)"
+              },
+              "rationale": {
+                "type": "string",
+                "description": "Why this recommendation is made",
+                "minLength": 50,
+                "maxLength": 1000,
+                "example": "NextAuth.js provides seamless Next.js integration, supports required OAuth providers, handles JWT token management securely, and has strong community support (40k+ GitHub stars). The JWT strategy eliminates database dependency for sessions, simplifying deployment."
+              },
+              "priority": {
+                "type": "string",
+                "description": "Implementation priority",
+                "enum": ["critical", "high", "medium", "low"],
+                "example": "high"
+              },
+              "trade_offs": {
+                "type": "array",
+                "description": "Trade-offs or considerations for this recommendation",
+                "items": {
+                  "type": "string",
+                  "minLength": 20,
+                  "maxLength": 300
+                },
+                "example": ["JWT sessions require careful token expiration handling", "OAuth providers need configuration in provider dashboards"]
+              },
+              "alternatives": {
+                "type": "array",
+                "description": "Alternative approaches considered",
+                "items": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 200
+                },
+                "example": ["Auth0 (more features but paid)", "Supabase Auth (simpler but less flexible)"]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "technologies_evaluated": {
+          "type": "array",
+          "description": "Technologies compared during research (optional)",
+          "items": {
+            "type": "object",
+            "required": ["name", "category", "pros", "cons"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Technology name",
+                "minLength": 2,
+                "maxLength": 100,
+                "example": "NextAuth.js"
+              },
+              "version": {
+                "type": "string",
+                "description": "Version evaluated",
+                "example": "4.24.0"
+              },
+              "category": {
+                "type": "string",
+                "description": "Technology category",
+                "example": "Authentication Library"
+              },
+              "pros": {
+                "type": "array",
+                "description": "Advantages",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 200
+                },
+                "example": ["Seamless Next.js integration", "Multiple OAuth providers", "Active community support"]
+              },
+              "cons": {
+                "type": "array",
+                "description": "Disadvantages or limitations",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 200
+                },
+                "example": ["Requires careful JWT configuration", "Documentation can be overwhelming"]
+              },
+              "documentation_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "Link to official documentation",
+                "example": "https://next-auth.js.org"
+              },
+              "license": {
+                "type": "string",
+                "description": "Software license",
+                "example": "ISC"
+              },
+              "community_metrics": {
+                "type": "object",
+                "description": "Community health indicators",
+                "properties": {
+                  "github_stars": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "example": 40000
+                  },
+                  "npm_weekly_downloads": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "example": 500000
+                  },
+                  "last_updated": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2024-12-15"
+                  }
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "security_considerations": {
+          "type": "array",
+          "description": "Security concerns and mitigations (optional)",
+          "items": {
+            "type": "object",
+            "required": ["concern", "mitigation"],
+            "properties": {
+              "concern": {
+                "type": "string",
+                "description": "Security concern identified",
+                "minLength": 20,
+                "maxLength": 300,
+                "example": "JWT tokens can be stolen if stored in localStorage"
+              },
+              "mitigation": {
+                "type": "string",
+                "description": "How to mitigate this concern",
+                "minLength": 20,
+                "maxLength": 500,
+                "example": "Store JWT in httpOnly secure cookies to prevent XSS attacks. NextAuth.js handles this by default."
+              },
+              "severity": {
+                "type": "string",
+                "enum": ["critical", "high", "medium", "low"],
+                "example": "high"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "implementation_notes": {
+          "type": "string",
+          "description": "Additional notes for implementation teams (optional)",
+          "maxLength": 2000,
+          "example": "NextAuth.js requires environment variables for OAuth client IDs and secrets. Recommend using separate development and production credentials."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

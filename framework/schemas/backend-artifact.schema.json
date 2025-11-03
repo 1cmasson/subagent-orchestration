@@ -1,0 +1,820 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/your-org/subagent-orchestration/schemas/backend-artifact.schema.json",
+  "title": "Backend Developer Agent Artifact",
+  "description": "Schema for Backend Developer Agent output artifacts containing API endpoints, data models, authentication strategy, and database design",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["metadata", "content"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Artifact metadata for tracking and validation",
+      "required": [
+        "agent_role",
+        "schema_version",
+        "timestamp",
+        "project_id",
+        "model_used"
+      ],
+      "properties": {
+        "agent_role": {
+          "type": "string",
+          "description": "Agent role that produced this artifact",
+          "enum": ["backend_developer"],
+          "example": "backend_developer"
+        },
+        "agent_id": {
+          "type": "string",
+          "description": "Unique identifier for this agent instance",
+          "pattern": "^backend-[0-9]{3,}$",
+          "example": "backend-001"
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "Version of this schema used for validation",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "example": "1.0.0"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when artifact was created",
+          "example": "2025-01-01T12:00:00Z"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project identifier this artifact belongs to",
+          "minLength": 1,
+          "example": "blog-platform-001"
+        },
+        "model_used": {
+          "type": "string",
+          "description": "Claude model used for generation",
+          "pattern": "^claude-(opus|sonnet|haiku)-[0-9]",
+          "example": "claude-sonnet-4-20250514"
+        },
+        "tool_calls_used": {
+          "type": "integer",
+          "description": "Number of tool calls used by agent",
+          "minimum": 0,
+          "maximum": 50,
+          "example": 12
+        }
+      },
+      "additionalProperties": false
+    },
+    "content": {
+      "type": "object",
+      "description": "Backend architecture specifications",
+      "required": ["api_endpoints", "data_models", "authentication_strategy"],
+      "properties": {
+        "api_endpoints": {
+          "type": "array",
+          "description": "API endpoint specifications",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["method", "path", "description", "request", "response"],
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+                "description": "HTTP method",
+                "example": "POST"
+              },
+              "path": {
+                "type": "string",
+                "description": "API endpoint path with route parameters",
+                "minLength": 1,
+                "maxLength": 200,
+                "example": "/api/articles"
+              },
+              "description": {
+                "type": "string",
+                "description": "Endpoint purpose and behavior",
+                "minLength": 10,
+                "maxLength": 500,
+                "example": "Create a new article with title, content, and tags"
+              },
+              "authentication_required": {
+                "type": "boolean",
+                "description": "Whether authentication is required",
+                "example": true
+              },
+              "authorization": {
+                "type": "object",
+                "description": "Authorization requirements",
+                "properties": {
+                  "required_roles": {
+                    "type": "array",
+                    "description": "Roles that can access this endpoint",
+                    "items": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 50
+                    },
+                    "example": ["author", "admin"]
+                  },
+                  "permissions": {
+                    "type": "array",
+                    "description": "Required permissions",
+                    "items": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 50
+                    },
+                    "example": ["articles:create"]
+                  }
+                }
+              },
+              "request": {
+                "type": "object",
+                "description": "Request specification",
+                "properties": {
+                  "path_params": {
+                    "type": "array",
+                    "description": "Path parameters",
+                    "items": {
+                      "type": "object",
+                      "required": ["name", "type", "description"],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 50,
+                          "example": "id"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": ["string", "number", "uuid"],
+                          "example": "uuid"
+                        },
+                        "description": {
+                          "type": "string",
+                          "minLength": 5,
+                          "maxLength": 200,
+                          "example": "Article ID"
+                        }
+                      }
+                    }
+                  },
+                  "query_params": {
+                    "type": "array",
+                    "description": "Query parameters",
+                    "items": {
+                      "type": "object",
+                      "required": ["name", "type", "required"],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 50,
+                          "example": "page"
+                        },
+                        "type": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 50,
+                          "example": "number"
+                        },
+                        "required": {
+                          "type": "boolean",
+                          "example": false
+                        },
+                        "default": {
+                          "type": "string",
+                          "maxLength": 100,
+                          "example": "1"
+                        },
+                        "description": {
+                          "type": "string",
+                          "minLength": 5,
+                          "maxLength": 200,
+                          "example": "Page number for pagination"
+                        }
+                      }
+                    }
+                  },
+                  "body_schema": {
+                    "type": "object",
+                    "description": "Request body schema",
+                    "properties": {
+                      "content_type": {
+                        "type": "string",
+                        "enum": ["application/json", "multipart/form-data", "application/x-www-form-urlencoded"],
+                        "example": "application/json"
+                      },
+                      "fields": {
+                        "type": "array",
+                        "description": "Body fields",
+                        "items": {
+                          "type": "object",
+                          "required": ["name", "type", "required"],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 50,
+                              "example": "title"
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 3,
+                              "maxLength": 100,
+                              "example": "string"
+                            },
+                            "required": {
+                              "type": "boolean",
+                              "example": true
+                            },
+                            "validation": {
+                              "type": "object",
+                              "description": "Validation rules",
+                              "properties": {
+                                "min_length": {
+                                  "type": "integer",
+                                  "example": 5
+                                },
+                                "max_length": {
+                                  "type": "integer",
+                                  "example": 200
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "description": "Regex pattern",
+                                  "example": "^[a-zA-Z0-9\\s]+$"
+                                },
+                                "custom_rules": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "example": ["Must be unique", "Cannot contain profanity"]
+                                }
+                              }
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 5,
+                              "maxLength": 300,
+                              "example": "Article title (5-200 characters)"
+                            }
+                          }
+                        }
+                      },
+                      "example": {
+                        "type": "object",
+                        "description": "Example request body",
+                        "example": {
+                          "title": "My First Article",
+                          "content": "Article content here...",
+                          "tags": ["tech", "tutorial"]
+                        }
+                      }
+                    }
+                  },
+                  "headers": {
+                    "type": "array",
+                    "description": "Required headers",
+                    "items": {
+                      "type": "object",
+                      "required": ["name", "value"],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "example": "Authorization"
+                        },
+                        "value": {
+                          "type": "string",
+                          "example": "Bearer {token}"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "response": {
+                "type": "object",
+                "description": "Response specification",
+                "properties": {
+                  "success": {
+                    "type": "object",
+                    "description": "Success response",
+                    "required": ["status_code", "schema"],
+                    "properties": {
+                      "status_code": {
+                        "type": "integer",
+                        "enum": [200, 201, 204],
+                        "description": "HTTP status code",
+                        "example": 201
+                      },
+                      "schema": {
+                        "type": "object",
+                        "description": "Response body schema",
+                        "properties": {
+                          "fields": {
+                            "type": "array",
+                            "description": "Response fields",
+                            "items": {
+                              "type": "object",
+                              "required": ["name", "type"],
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "example": "id"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "example": "uuid"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "example": "Created article ID"
+                                }
+                              }
+                            }
+                          },
+                          "example": {
+                            "type": "object",
+                            "description": "Example response",
+                            "example": {
+                              "id": "123e4567-e89b-12d3-a456-426614174000",
+                              "title": "My First Article",
+                              "created_at": "2025-01-01T12:00:00Z"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "errors": {
+                    "type": "array",
+                    "description": "Possible error responses",
+                    "items": {
+                      "type": "object",
+                      "required": ["status_code", "error_code", "description"],
+                      "properties": {
+                        "status_code": {
+                          "type": "integer",
+                          "enum": [400, 401, 403, 404, 409, 422, 429, 500],
+                          "example": 400
+                        },
+                        "error_code": {
+                          "type": "string",
+                          "description": "Application error code",
+                          "minLength": 3,
+                          "maxLength": 50,
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "When this error occurs",
+                          "minLength": 10,
+                          "maxLength": 300,
+                          "example": "Request body fails validation (missing required fields, invalid format)"
+                        },
+                        "example": {
+                          "type": "object",
+                          "description": "Example error response",
+                          "example": {
+                            "error": {
+                              "code": "VALIDATION_ERROR",
+                              "message": "Invalid input",
+                              "details": [
+                                {
+                                  "field": "title",
+                                  "message": "Title is required"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "rate_limiting": {
+                "type": "object",
+                "description": "Rate limiting rules",
+                "properties": {
+                  "requests_per_minute": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "example": 60
+                  },
+                  "requests_per_hour": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "example": 1000
+                  }
+                }
+              },
+              "notes": {
+                "type": "string",
+                "description": "Additional implementation notes",
+                "maxLength": 1000,
+                "example": "Articles are soft-deleted (deleted_at timestamp) for data retention"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "data_models": {
+          "type": "array",
+          "description": "Database models and entities",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["model_name", "fields", "relationships"],
+            "properties": {
+              "model_name": {
+                "type": "string",
+                "description": "Model/table name",
+                "minLength": 2,
+                "maxLength": 100,
+                "example": "Article"
+              },
+              "table_name": {
+                "type": "string",
+                "description": "Database table name",
+                "minLength": 2,
+                "maxLength": 100,
+                "example": "articles"
+              },
+              "description": {
+                "type": "string",
+                "description": "Model purpose",
+                "minLength": 10,
+                "maxLength": 500,
+                "example": "Stores blog articles with content, metadata, and author information"
+              },
+              "fields": {
+                "type": "array",
+                "description": "Model fields",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["name", "type", "nullable"],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Field name",
+                      "minLength": 1,
+                      "maxLength": 100,
+                      "example": "id"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Data type",
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "example": "uuid"
+                    },
+                    "nullable": {
+                      "type": "boolean",
+                      "description": "Whether field can be null",
+                      "example": false
+                    },
+                    "primary_key": {
+                      "type": "boolean",
+                      "description": "Whether field is primary key",
+                      "example": true
+                    },
+                    "unique": {
+                      "type": "boolean",
+                      "description": "Whether field must be unique",
+                      "example": false
+                    },
+                    "default": {
+                      "type": "string",
+                      "description": "Default value",
+                      "maxLength": 200,
+                      "example": "gen_random_uuid()"
+                    },
+                    "indexed": {
+                      "type": "boolean",
+                      "description": "Whether field has index",
+                      "example": false
+                    },
+                    "foreign_key": {
+                      "type": "object",
+                      "description": "Foreign key reference",
+                      "properties": {
+                        "references_table": {
+                          "type": "string",
+                          "example": "users"
+                        },
+                        "references_field": {
+                          "type": "string",
+                          "example": "id"
+                        },
+                        "on_delete": {
+                          "type": "string",
+                          "enum": ["CASCADE", "SET NULL", "RESTRICT"],
+                          "example": "CASCADE"
+                        }
+                      }
+                    },
+                    "validation": {
+                      "type": "array",
+                      "description": "Validation constraints",
+                      "items": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 200
+                      },
+                      "example": ["min_length: 5", "max_length: 200"]
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Field purpose",
+                      "minLength": 5,
+                      "maxLength": 300,
+                      "example": "Unique identifier for article"
+                    }
+                  }
+                }
+              },
+              "relationships": {
+                "type": "array",
+                "description": "Relationships with other models",
+                "items": {
+                  "type": "object",
+                  "required": ["type", "related_model"],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["one-to-one", "one-to-many", "many-to-many"],
+                      "description": "Relationship type",
+                      "example": "one-to-many"
+                    },
+                    "related_model": {
+                      "type": "string",
+                      "description": "Related model name",
+                      "minLength": 2,
+                      "maxLength": 100,
+                      "example": "Comment"
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Relationship description",
+                      "minLength": 10,
+                      "maxLength": 300,
+                      "example": "An article has many comments"
+                    },
+                    "foreign_key_field": {
+                      "type": "string",
+                      "description": "Foreign key field name",
+                      "maxLength": 100,
+                      "example": "article_id"
+                    },
+                    "junction_table": {
+                      "type": "string",
+                      "description": "Junction table for many-to-many",
+                      "maxLength": 100,
+                      "example": "article_tags"
+                    }
+                  }
+                }
+              },
+              "indexes": {
+                "type": "array",
+                "description": "Database indexes",
+                "items": {
+                  "type": "object",
+                  "required": ["fields", "type"],
+                  "properties": {
+                    "fields": {
+                      "type": "array",
+                      "description": "Indexed fields",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string"
+                      },
+                      "example": ["author_id", "created_at"]
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": ["btree", "hash", "gin", "gist"],
+                      "example": "btree"
+                    },
+                    "unique": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "rationale": {
+                      "type": "string",
+                      "description": "Why this index is needed",
+                      "minLength": 10,
+                      "maxLength": 300,
+                      "example": "Optimize queries filtering articles by author and date"
+                    }
+                  }
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "authentication_strategy": {
+          "type": "object",
+          "description": "Authentication and authorization approach",
+          "required": ["method", "implementation_notes"],
+          "properties": {
+            "method": {
+              "type": "string",
+              "enum": ["JWT", "session", "OAuth2", "API-key", "none"],
+              "description": "Authentication method",
+              "example": "JWT"
+            },
+            "implementation_notes": {
+              "type": "string",
+              "description": "How authentication is implemented",
+              "minLength": 50,
+              "maxLength": 2000,
+              "example": "JWT-based authentication with access tokens (15min expiry) and refresh tokens (7 day expiry). Access tokens sent via Authorization: Bearer header. Refresh tokens stored in httpOnly secure cookies. User passwords hashed with bcrypt (12 rounds)."
+            },
+            "token_storage": {
+              "type": "object",
+              "description": "Where tokens are stored",
+              "properties": {
+                "access_token": {
+                  "type": "string",
+                  "enum": ["Authorization header", "cookie", "localStorage", "sessionStorage"],
+                  "example": "Authorization header"
+                },
+                "refresh_token": {
+                  "type": "string",
+                  "enum": ["httpOnly cookie", "localStorage", "sessionStorage", "none"],
+                  "example": "httpOnly cookie"
+                }
+              }
+            },
+            "password_hashing": {
+              "type": "object",
+              "description": "Password hashing strategy",
+              "properties": {
+                "algorithm": {
+                  "type": "string",
+                  "enum": ["bcrypt", "argon2", "scrypt", "pbkdf2"],
+                  "example": "bcrypt"
+                },
+                "rounds": {
+                  "type": "integer",
+                  "minimum": 10,
+                  "maximum": 20,
+                  "example": 12
+                }
+              }
+            },
+            "authorization_model": {
+              "type": "string",
+              "enum": ["RBAC", "ABAC", "ACL", "none"],
+              "description": "Authorization model",
+              "example": "RBAC"
+            },
+            "roles": {
+              "type": "array",
+              "description": "User roles if using RBAC",
+              "items": {
+                "type": "object",
+                "required": ["role_name", "permissions"],
+                "properties": {
+                  "role_name": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 50,
+                    "example": "author"
+                  },
+                  "permissions": {
+                    "type": "array",
+                    "description": "Permissions for this role",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": ["articles:create", "articles:edit:own", "articles:delete:own"]
+                  }
+                }
+              }
+            },
+            "session_management": {
+              "type": "object",
+              "description": "Session handling if using session auth",
+              "properties": {
+                "storage": {
+                  "type": "string",
+                  "enum": ["redis", "database", "memory"],
+                  "example": "redis"
+                },
+                "expiry": {
+                  "type": "string",
+                  "description": "Session expiry duration",
+                  "example": "7 days"
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "database_design": {
+          "type": "object",
+          "description": "Database architecture and strategy",
+          "properties": {
+            "database_type": {
+              "type": "string",
+              "enum": ["PostgreSQL", "MySQL", "MongoDB", "SQLite", "Redis"],
+              "description": "Database system",
+              "example": "PostgreSQL"
+            },
+            "migrations_strategy": {
+              "type": "string",
+              "description": "How migrations are managed",
+              "minLength": 20,
+              "maxLength": 500,
+              "example": "Use Prisma migrations for schema changes. Version control all migration files. Run migrations in CI/CD pipeline before deployment."
+            },
+            "seeding_strategy": {
+              "type": "string",
+              "description": "How database is seeded with initial data",
+              "maxLength": 500,
+              "example": "Seed script creates admin user and sample articles for development. Production uses manual data entry."
+            },
+            "backup_strategy": {
+              "type": "string",
+              "description": "Backup approach",
+              "maxLength": 500,
+              "example": "Automated daily backups to S3 with 30-day retention. Point-in-time recovery enabled."
+            }
+          }
+        },
+        "external_services": {
+          "type": "array",
+          "description": "Third-party services and APIs",
+          "items": {
+            "type": "object",
+            "required": ["service_name", "purpose", "integration_approach"],
+            "properties": {
+              "service_name": {
+                "type": "string",
+                "description": "External service name",
+                "minLength": 2,
+                "maxLength": 100,
+                "example": "Stripe"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "Why this service is used",
+                "minLength": 10,
+                "maxLength": 300,
+                "example": "Payment processing for subscriptions"
+              },
+              "integration_approach": {
+                "type": "string",
+                "description": "How integration is implemented",
+                "minLength": 20,
+                "maxLength": 1000,
+                "example": "Use Stripe API to create payment intents, handle webhooks for payment confirmations, store Stripe customer IDs in User model"
+              },
+              "api_keys_required": {
+                "type": "array",
+                "description": "Required API keys or credentials",
+                "items": {
+                  "type": "string"
+                },
+                "example": ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"]
+              }
+            }
+          }
+        },
+        "error_handling": {
+          "type": "object",
+          "description": "Error handling strategy",
+          "properties": {
+            "error_response_format": {
+              "type": "object",
+              "description": "Standard error response structure",
+              "example": {
+                "error": {
+                  "code": "ERROR_CODE",
+                  "message": "Human-readable message",
+                  "details": []
+                }
+              }
+            },
+            "logging_strategy": {
+              "type": "string",
+              "description": "How errors are logged",
+              "minLength": 20,
+              "maxLength": 500,
+              "example": "Use structured logging with Winston. Log all 500 errors with stack traces. Log 400-level errors without stack traces. Include request ID in all logs for tracing."
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

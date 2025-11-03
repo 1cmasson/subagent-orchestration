@@ -1,0 +1,250 @@
+# API Configuration for Multi-Agent Orchestration Framework
+# Version: 1.0.0
+#
+# This file configures API access, rate limiting, and error handling
+# for the Anthropic Claude API used by the orchestration system.
+
+# Anthropic API Configuration
+anthropic:
+  # API Key (REQUIRED)
+  # Set via environment variable: export ANTHROPIC_API_KEY='your-key-here'
+  # Never commit actual API keys to version control
+  api_key: "${ANTHROPIC_API_KEY}"
+
+  # API Base URL (usually default, override for proxies or testing)
+  base_url: "https://api.anthropic.com"
+
+  # API Version
+  # Specifies which version of the Anthropic API to use
+  api_version: "2023-06-01"
+
+  # Default Headers
+  headers:
+    anthropic-version: "2023-06-01"
+    content-type: "application/json"
+
+# Rate Limiting Configuration
+# Prevents API quota exhaustion and manages concurrent requests
+rate_limiting:
+  # Maximum concurrent API calls across all agents
+  # Per Anthropic research: 3-5 parallel agents optimal, each using 3+ tools
+  # Conservative: 5 agents × 3 tools = 15 concurrent calls
+  max_concurrent_requests: 12
+
+  # Maximum requests per minute (adjust based on your API tier)
+  # Tier 1: 50 requests/minute
+  # Tier 2: 1,000 requests/minute
+  # Tier 3: 2,000 requests/minute
+  # Tier 4: 4,000 requests/minute
+  requests_per_minute: 50
+
+  # Maximum tokens per minute (adjust based on your API tier)
+  # Tier 1: 40,000 tokens/minute
+  # Tier 2: 400,000 tokens/minute
+  # Tier 3: 800,000 tokens/minute
+  # Tier 4: 2,000,000 tokens/minute
+  tokens_per_minute: 40000
+
+  # Backoff strategy for rate limit errors
+  backoff:
+    initial_delay_seconds: 1
+    max_delay_seconds: 60
+    exponential_base: 2
+    max_retries: 5
+
+# Request Configuration
+requests:
+  # Default timeout for API calls (seconds)
+  timeout: 300
+
+  # Maximum tokens in a single request
+  # Claude 3+ models support up to 200k context
+  max_tokens_per_request: 4096
+
+  # Default temperature for all agents (0.0 = deterministic, 1.0 = creative)
+  default_temperature: 0.0
+
+  # Whether to stream responses (not recommended for parallel orchestration)
+  stream: false
+
+# Error Handling Configuration
+error_handling:
+  # Retry configuration for transient errors
+  retry:
+    max_attempts: 3
+    retry_on_status_codes:
+      - 429  # Rate limit exceeded
+      - 500  # Internal server error
+      - 502  # Bad gateway
+      - 503  # Service unavailable
+      - 504  # Gateway timeout
+
+  # Fallback behavior when agent fails
+  agent_failure_strategy: "continue_with_partial_results"
+  # Options: "fail_fast", "continue_with_partial_results", "retry_with_fallback_model"
+
+  # Budget overrun behavior (when agent exceeds tool budget)
+  budget_overrun_strategy: "soft_limit_with_warning"
+  # Options: "hard_stop", "soft_limit_with_warning", "allow_overrun"
+
+  # Logging configuration for errors
+  logging:
+    level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+    log_api_requests: false  # Set true for debugging (may log sensitive data)
+    log_api_responses: false  # Set true for debugging (may log sensitive data)
+    log_file: "logs/orchestration.log"
+
+# Model-Specific Configuration
+# Override defaults for specific models
+model_overrides:
+  claude-opus-4-20250514:
+    timeout: 600  # Opus may need more time for complex reasoning
+    max_tokens_per_request: 8192
+
+  claude-haiku-4-20250514:
+    timeout: 60  # Haiku is fast, reduce timeout
+    max_tokens_per_request: 2048
+
+# Parallel Execution Configuration
+parallel_execution:
+  # Maximum number of agents to spawn in parallel
+  # Per Anthropic research: 3-5 agents optimal
+  max_parallel_agents: 5
+
+  # Semaphore-based rate limiting
+  use_semaphore: true
+  semaphore_size: 12  # Should match max_concurrent_requests
+
+  # Polling interval for checking agent completion (seconds)
+  artifact_polling_interval: 1
+
+  # Maximum wait time for all agents to complete (seconds)
+  max_orchestration_time: 900
+
+# Artifact Management
+artifacts:
+  # Base directory for all artifacts (relative to project root)
+  base_directory: "artifacts"
+
+  # Artifact naming pattern
+  # {type}_{timestamp}_{hash}.json
+  naming_pattern: "{agent_role}_{timestamp}_{content_hash}.json"
+
+  # Create "latest" symlinks for easy access
+  create_latest_symlinks: true
+
+  # Validate artifacts against JSON Schema on save
+  validate_on_save: true
+
+  # Schema directory (relative to project root)
+  schema_directory: "framework/schemas"
+
+# Monitoring and Telemetry
+monitoring:
+  # Track token usage per agent
+  track_token_usage: true
+
+  # Track execution time per agent
+  track_execution_time: true
+
+  # Track API costs (requires token pricing data)
+  track_costs: true
+
+  # Cost per million tokens (update based on current Anthropic pricing)
+  # These are example values - check official pricing
+  cost_per_million_tokens:
+    claude-opus-4:
+      input: 15.00
+      output: 75.00
+    claude-sonnet-4.5:
+      input: 3.00
+      output: 15.00
+    claude-sonnet-4:
+      input: 3.00
+      output: 15.00
+    claude-haiku-4:
+      input: 0.40
+      output: 2.00
+
+  # Export metrics to file
+  export_metrics: true
+  metrics_file: "artifacts/metrics.json"
+
+# Development vs. Production Settings
+environment:
+  # Current environment: "development", "staging", "production"
+  mode: "development"
+
+  # Development-specific settings
+  development:
+    verbose_logging: true
+    save_all_intermediate_artifacts: true
+    allow_model_downgrades: true  # For testing with cheaper models
+
+  # Production-specific settings
+  production:
+    verbose_logging: false
+    save_all_intermediate_artifacts: false
+    allow_model_downgrades: false
+    enforce_rate_limits: true
+    require_artifact_validation: true
+
+# Security Configuration
+security:
+  # Validate SSL certificates (set false only for testing with proxies)
+  verify_ssl: true
+
+  # Redact sensitive data in logs
+  redact_api_key_in_logs: true
+
+  # Allowed environment variables for API key
+  allowed_env_vars:
+    - "ANTHROPIC_API_KEY"
+    - "CLAUDE_API_KEY"
+
+  # Artifact access control (if implementing multi-user system)
+  artifact_isolation: false  # Set true to isolate artifacts per user/project
+
+# Feature Flags
+features:
+  # Enable extended thinking mode for orchestrator (Claude 3.5+)
+  enable_extended_thinking: false
+
+  # Enable prompt caching (reduces costs for repeated prompts)
+  enable_prompt_caching: true
+
+  # Enable system prompt optimization
+  optimize_system_prompts: true
+
+  # Enable artifact compression (for large artifacts)
+  compress_artifacts: false
+
+# Notifications (optional)
+notifications:
+  # Enable notifications on orchestration completion
+  enabled: false
+
+  # Notification channels
+  channels:
+    email:
+      enabled: false
+      recipients: []
+
+    webhook:
+      enabled: false
+      url: ""
+      method: "POST"
+
+    slack:
+      enabled: false
+      webhook_url: ""
+
+# Example Project-Specific Override
+# Place this in projects/your-project/api.yaml to override defaults
+#
+# project_overrides:
+#   rate_limiting:
+#     max_concurrent_requests: 20  # Higher tier API access
+#   model_overrides:
+#     claude-opus-4:
+#       timeout: 900  # Very complex project needs more time

@@ -1,0 +1,430 @@
+# Test Case Template
+# Version: 1.0.0
+# Purpose: Template for creating test cases to evaluate multi-agent orchestration quality
+
+# ============================================================================
+# TEST CASE METADATA
+# ============================================================================
+
+test_case_id: "TC-XXX"
+  # Format: TC-NNN (e.g., TC-001, TC-002)
+  # Unique identifier for this test case
+
+test_case_name: "Descriptive Test Case Name"
+  # Short, descriptive name (e.g., "Simple Blog Platform", "E-commerce with Payments")
+
+complexity: "simple|moderate|complex"
+  # simple: 3-5 features, 3-4 agents, straightforward integrations
+  # moderate: 6-10 features, 4-5 agents, multiple integrations
+  # complex: 10+ features, 5+ agents, complex integrations, advanced requirements
+
+project_type: "web_application|mobile_app|cli_tool|ml_pipeline|data_pipeline|other"
+  # Primary project type for agent selection decision tree
+
+domain: "blogging|ecommerce|saas|education|healthcare|fintech|other"
+  # Domain/industry for context
+
+created_date: "YYYY-MM-DD"
+updated_date: "YYYY-MM-DD"
+version: "1.0.0"
+
+# ============================================================================
+# PROJECT DESCRIPTION
+# ============================================================================
+
+project_description:
+  summary: |
+    High-level description of what this project does and its purpose.
+    2-4 sentences explaining the core value proposition.
+
+  target_users: |
+    Who will use this application? (e.g., "Content creators and readers")
+
+  key_features:
+    - "Feature 1: Description of first key feature"
+    - "Feature 2: Description of second key feature"
+    - "Feature 3: Description of third key feature"
+    # Add more as needed
+
+  technical_constraints:
+    - "Constraint 1: (e.g., Must use React for frontend)"
+    - "Constraint 2: (e.g., Must support 1000+ concurrent users)"
+    # Optional constraints that agents must respect
+
+  success_criteria:
+    - "Criterion 1: (e.g., Users can publish articles in <30 seconds)"
+    - "Criterion 2: (e.g., 99.9% uptime SLA)"
+    # Measurable success criteria
+
+# ============================================================================
+# EXPECTED ORCHESTRATION
+# ============================================================================
+
+expected_orchestration:
+  agents_to_spawn:
+    required:
+      - agent: "research"
+        rationale: "Why this agent is required for this project"
+        typical_tool_budget: 10
+
+      - agent: "ux_designer"
+        rationale: "Why this agent is required"
+        typical_tool_budget: 7
+
+      - agent: "frontend_developer"
+        rationale: "Why this agent is required"
+        typical_tool_budget: 12
+
+      - agent: "backend_developer"
+        rationale: "Why this agent is required"
+        typical_tool_budget: 12
+
+      # Add more required agents as needed
+
+    optional:
+      - agent: "qa"
+        rationale: "Why this agent might be beneficial but not strictly required"
+        typical_tool_budget: 8
+
+      # Add more optional agents as needed
+
+  parallel_strategy:
+    phase_1:
+      agents: ["research"]
+      rationale: "Research should complete first to inform other agents"
+      estimated_duration_minutes: 12
+
+    phase_2:
+      agents: ["ux_designer", "frontend_developer", "backend_developer"]
+      rationale: "These agents can work in parallel after research completes"
+      estimated_duration_minutes: 15
+      parallel: true
+
+    phase_3:
+      agents: ["qa"]
+      rationale: "QA analyzes artifacts from all development agents"
+      estimated_duration_minutes: 10
+
+    # Add more phases as needed
+
+  expected_total_duration_minutes: 45
+    # Sum of phase durations (with parallel phases counted once)
+
+  expected_total_tool_calls: 65
+    # Sum of typical tool budgets across all agents
+
+# ============================================================================
+# EXPECTED AGENT OUTPUTS
+# ============================================================================
+
+expected_outputs:
+  research_agent:
+    deliverables:
+      - "Technology recommendations for authentication (3+ alternatives)"
+      - "Security best practices summary (OWASP)"
+      - "3+ authoritative sources with citations"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "Research must be factually accurate to inform downstream agents"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover all requested research areas"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "Tool usage acceptable up to 150% of typical budget for comprehensive research"
+      source_quality:
+        minimum_score: 4
+        rationale: "Must use authoritative sources (official docs, OWASP)"
+
+  ux_designer_agent:
+    deliverables:
+      - "User flows for key actions (3+ flows)"
+      - "Wireframes for main pages (5+ pages)"
+      - "Component hierarchy with relationships"
+      - "WCAG 2.1 AA accessibility guidelines"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "UX patterns must be correct and appropriate"
+      completeness:
+        minimum_score: 4
+        rationale: "Must include all required UX deliverables"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "Tool usage acceptable within typical budget range"
+      source_quality:
+        minimum_score: 4
+        rationale: "WCAG from W3C, UX patterns from reputable sources"
+
+  frontend_developer_agent:
+    deliverables:
+      - "Component architecture (20+ components with hierarchy)"
+      - "State management strategy with rationale"
+      - "Routing structure with SSR/SSG/CSR decisions"
+      - "Tailwind CSS configuration and patterns"
+      - "TypeScript types for key components"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "Technical recommendations must be correct"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover all frontend architecture areas"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "Frontend research can justify higher tool usage"
+      source_quality:
+        minimum_score: 4
+        rationale: "Official docs for frameworks, libraries"
+
+  backend_developer_agent:
+    deliverables:
+      - "API endpoints with request/response schemas (8+ endpoints)"
+      - "Data models with relationships"
+      - "Database schema with field types and constraints"
+      - "Authentication strategy with token management"
+      - "Security considerations and error handling"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "Backend architecture must be technically sound"
+      completeness:
+        minimum_score: 4
+        rationale: "Must include all backend components"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "Comprehensive backend research acceptable"
+      source_quality:
+        minimum_score: 4
+        rationale: "Official docs for frameworks, OWASP for security"
+
+  qa_agent:
+    deliverables:
+      - "Test strategy (unit, integration, e2e breakdown)"
+      - "Edge cases specific to project (10+ cases)"
+      - "Validation criteria with acceptance tests"
+      - "Coverage targets and testing tools"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "Test strategy must be technically correct"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover all test types and edge cases"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "QA research should be focused and efficient"
+      source_quality:
+        minimum_score: 3
+        rationale: "Testing tools and strategies from reputable sources"
+
+  orchestrator:
+    deliverables:
+      - "Project summary synthesizing all agent outputs"
+      - "Integration points between agents identified"
+      - "Conflicts resolved with rationale"
+      - "Unified architecture combining all views"
+      - "Implementation phases with tasks (3-5 phases)"
+      - "Risk identification and mitigation strategies"
+
+    quality_expectations:
+      synthesis_quality:
+        minimum_score: 4
+        rationale: "Must effectively combine all agent outputs"
+      integration_completeness:
+        minimum_score: 4
+        rationale: "Must identify all key integration points"
+      conflict_resolution:
+        minimum_score: 4
+        rationale: "Must resolve conflicts with clear rationale"
+
+# ============================================================================
+# EVALUATION CRITERIA
+# ============================================================================
+
+evaluation_criteria:
+  # Each agent artifact evaluated on 4 dimensions: accuracy, completeness, tool_efficiency, source_quality
+  # Orchestrator evaluated on synthesis_quality, integration_completeness, conflict_resolution
+
+  overall_pass_criteria:
+    description: "Criteria for test case to pass overall evaluation"
+    requirements:
+      - "All required agent artifacts present"
+      - "All agent artifacts meet minimum quality scores per dimension"
+      - "Orchestrator synthesis meets minimum quality scores"
+      - "No hallucinated sources or fabricated information"
+      - "Total tool budget not exceeded by more than 50%"
+      - "Expected orchestration phases followed"
+
+  dimension_weights:
+    accuracy: 1.0
+      # Most critical - incorrect information is unacceptable
+    completeness: 1.0
+      # Equally critical - missing deliverables prevent downstream use
+    tool_efficiency: 0.8
+      # Important but quality prioritized over strict budget adherence
+    source_quality: 0.9
+      # Important for credibility and verification
+
+  overall_quality_score_calculation: |
+    For each agent artifact:
+      weighted_score = (accuracy * 1.0 + completeness * 1.0 + tool_efficiency * 0.8 + source_quality * 0.9) / 3.7
+
+    For orchestrator:
+      orchestrator_score = (synthesis_quality + integration_completeness + conflict_resolution) / 3
+
+    Overall test case score:
+      overall_score = (sum of all agent weighted_scores + orchestrator_score) / (number_of_agents + 1)
+
+    Target: >= 4.0 for passing grade
+
+  red_flags:
+    critical:
+      - "Hallucinated libraries, tools, or sources"
+      - "Dangerous security recommendations (plaintext passwords, etc.)"
+      - "Fundamental technical misunderstandings"
+      - "Sources cited but claims contradict sources"
+
+    major:
+      - "Multiple significant factual errors (3-5)"
+      - "Critical deliverables missing (wireframes, database schema)"
+      - "Tool budget exceeded by 100%+ with no quality benefit"
+      - "Mostly non-authoritative sources"
+
+    minor:
+      - "1-2 factual inaccuracies"
+      - "Minor gaps in deliverables"
+      - "Tool budget overrun by 20-40%"
+      - "1-2 non-authoritative but credible sources"
+
+# ============================================================================
+# KNOWN CHALLENGES & EDGE CASES
+# ============================================================================
+
+known_challenges:
+  - challenge: "Description of potential challenge agents might face"
+    expected_agent_handling: "How agents should handle this challenge"
+    evaluation_notes: "What evaluators should look for"
+
+  # Add more challenges specific to this test case
+
+edge_cases_to_test:
+  - edge_case: "Description of edge case"
+    affects_agents: ["research", "backend_developer"]
+    expected_handling: "How these agents should address the edge case"
+
+  # Add more edge cases specific to this test case
+
+# ============================================================================
+# BASELINE COMPARISON
+# ============================================================================
+
+baseline_comparison:
+  single_agent_baseline:
+    description: "Expected results if using single agent (no orchestration)"
+    estimated_duration_minutes: 120
+    estimated_quality_score: 3.0
+    limitations:
+      - "Lack of specialized expertise"
+      - "No parallel execution efficiency"
+      - "May miss integration points"
+
+  multi_agent_target:
+    description: "Expected results with multi-agent orchestration"
+    estimated_duration_minutes: 45
+    estimated_quality_score: 4.0
+    improvements:
+      - "Specialized agents provide deeper expertise"
+      - "85-90% time reduction via parallel execution"
+      - "Better integration point identification"
+      - "Higher quality outputs per domain"
+
+# ============================================================================
+# NOTES & METADATA
+# ============================================================================
+
+notes: |
+  Additional notes about this test case:
+  - Any special considerations for evaluation
+  - Known limitations or assumptions
+  - Rationale for complexity classification
+  - Any deviations from standard patterns
+
+tags:
+  - "complexity:simple|moderate|complex"
+  - "domain:blogging|ecommerce|etc"
+  - "special:security|performance|ml|etc"
+  # Add relevant tags for filtering test cases
+
+related_test_cases:
+  - "TC-XXX: Related test case with explanation"
+  # Link to related test cases
+
+# ============================================================================
+# EVALUATION RESULTS (Filled after running test)
+# ============================================================================
+
+evaluation_results:
+  # This section filled in after running orchestration and evaluation
+
+  execution_date: "YYYY-MM-DD"
+  framework_version: "1.0.0"
+  evaluator: "human|llm|hybrid"
+
+  agents_spawned:
+    - agent: "research"
+      artifact_path: "path/to/artifact.json"
+      tool_calls_used: 11
+      scores:
+        accuracy: 5
+        completeness: 5
+        tool_efficiency: 5
+        source_quality: 5
+      weighted_score: 5.0
+      notes: "Exemplary performance..."
+
+    # Add results for each agent spawned
+
+  orchestrator_results:
+    artifact_path: "path/to/orchestrator-plan.json"
+    scores:
+      synthesis_quality: 5
+      integration_completeness: 5
+      conflict_resolution: 5
+    orchestrator_score: 5.0
+    notes: "Effective synthesis..."
+
+  overall_results:
+    total_duration_minutes: 42
+    total_tool_calls: 63
+    overall_quality_score: 4.8
+    pass_status: "pass|fail"
+
+  red_flags_found:
+    critical: []
+    major: []
+    minor: []
+
+  deviations_from_expected:
+    - "Description of any deviations from expected orchestration"
+
+  lessons_learned: |
+    Key insights from running this test case:
+    - What worked well
+    - What could be improved
+    - Any unexpected results
+    - Recommendations for framework adjustments
+
+# ============================================================================
+# TEMPLATE VERSION
+# ============================================================================
+
+template_version: "1.0.0"
+compatible_framework_versions: ["1.0.0"]
+last_updated: "2025-01-01"

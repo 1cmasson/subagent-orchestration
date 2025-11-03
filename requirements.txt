@@ -1,0 +1,9 @@
+# Core dependencies
+anthropic>=0.18.0
+aiofiles>=23.0.0
+pyyaml>=6.0
+jsonschema>=4.17.0
+click>=8.1.0
+
+# Python version requirement
+python>=3.9

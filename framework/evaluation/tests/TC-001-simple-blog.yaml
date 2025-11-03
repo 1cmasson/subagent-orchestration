@@ -1,0 +1,404 @@
+# Test Case: Simple Blog Platform
+# Version: 1.0.0
+# Purpose: Test orchestration framework with straightforward project requiring basic multi-agent coordination
+
+# ============================================================================
+# TEST CASE METADATA
+# ============================================================================
+
+test_case_id: "TC-001"
+test_case_name: "Simple Blog Platform"
+complexity: "simple"
+project_type: "web_application"
+domain: "blogging"
+created_date: "2025-01-01"
+updated_date: "2025-01-01"
+version: "1.0.0"
+
+# ============================================================================
+# PROJECT DESCRIPTION
+# ============================================================================
+
+project_description:
+  summary: |
+    A personal blog platform where users can create accounts, write articles with a rich text editor,
+    publish posts, add tags, and engage with content through comments. Readers can browse articles by
+    tag, search content, and view author profiles. The platform prioritizes clean UX, fast load times,
+    and accessibility.
+
+  target_users: "Content creators (bloggers) and readers interested in written content"
+
+  key_features:
+    - "User authentication: Registration, login, profile management"
+    - "Article authoring: Rich text editor with markdown support, draft/publish workflow"
+    - "Article browsing: List view, tag filtering, search, article detail pages"
+    - "Comments: Threaded comments on articles with moderation"
+    - "Tags: Tag-based categorization and discovery"
+    - "User profiles: Author bio, published articles list"
+
+  technical_constraints:
+    - "Must use Next.js 14 App Router for frontend"
+    - "Must use React 18 with TypeScript"
+    - "Must use Tailwind CSS for styling"
+    - "Must support mobile, tablet, desktop (responsive)"
+    - "Must meet WCAG 2.1 AA accessibility standards"
+
+  success_criteria:
+    - "Users can publish an article in under 30 seconds"
+    - "Article list loads in under 2 seconds"
+    - "Mobile-first responsive design works on all screen sizes"
+    - "Screen reader compatible for visually impaired users"
+
+# ============================================================================
+# EXPECTED ORCHESTRATION
+# ============================================================================
+
+expected_orchestration:
+  agents_to_spawn:
+    required:
+      - agent: "research"
+        rationale: "Research authentication solutions (NextAuth.js, Auth0, Supabase), rich text editors (Tiptap, Slate, Lexical), and identify security best practices for user-generated content"
+        typical_tool_budget: 10
+
+      - agent: "ux_designer"
+        rationale: "Design user flows for article authoring/browsing/commenting, create wireframes for key pages, establish component hierarchy, define accessibility guidelines"
+        typical_tool_budget: 7
+
+      - agent: "frontend_developer"
+        rationale: "Design component architecture, state management strategy, routing structure with SSR/SSG decisions, integrate rich text editor"
+        typical_tool_budget: 12
+
+      - agent: "backend_developer"
+        rationale: "Design API endpoints for auth/articles/comments, database schema with Prisma, authentication strategy with JWT, implement CRUD operations"
+        typical_tool_budget: 12
+
+    optional:
+      - agent: "qa"
+        rationale: "Define test strategy for authentication flows, edge cases for article publishing, validation criteria for comments moderation"
+        typical_tool_budget: 8
+
+  parallel_strategy:
+    phase_1:
+      agents: ["research"]
+      rationale: "Research must complete first to inform technology choices for all other agents (authentication library, rich text editor, database ORM)"
+      estimated_duration_minutes: 12
+      parallel: false
+
+    phase_2:
+      agents: ["ux_designer", "frontend_developer", "backend_developer"]
+      rationale: "UX, frontend, and backend can work in parallel. UX informs frontend component structure, research informs both frontend and backend technology choices"
+      estimated_duration_minutes: 15
+      parallel: true
+
+    phase_3:
+      agents: ["qa"]
+      rationale: "QA analyzes all artifacts to identify edge cases, particularly around authentication, article publishing workflow, and comment moderation"
+      estimated_duration_minutes: 10
+      parallel: false
+
+  expected_total_duration_minutes: 37
+  expected_total_tool_calls: 49
+
+# ============================================================================
+# EXPECTED AGENT OUTPUTS
+# ============================================================================
+
+expected_outputs:
+  research_agent:
+    deliverables:
+      - "Authentication solution recommendation: Compare NextAuth.js, Auth0, Supabase with pros/cons, pricing, and recommendation"
+      - "Rich text editor recommendation: Compare Tiptap, Slate, Lexical with integration complexity, features, and recommendation"
+      - "Security best practices for user-generated content: XSS prevention, content sanitization, CSRF protection (OWASP)"
+      - "3+ authoritative sources with proper citations"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "Authentication and security recommendations must be factually correct and current"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover authentication, rich text editor, and security - all critical to project"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "8-12 tool calls acceptable for comprehensive research"
+      source_quality:
+        minimum_score: 4
+        rationale: "Must use official documentation for libraries and OWASP for security"
+
+  ux_designer_agent:
+    deliverables:
+      - "User flows: Article authoring (draft → edit → publish), article browsing (list → detail → related), commenting (read → reply)"
+      - "Wireframes: Homepage (article list), article detail page, article editor, profile page, login/register"
+      - "Component hierarchy: Layout components, article components, form components, navigation"
+      - "WCAG 2.1 AA accessibility guidelines: Keyboard navigation, screen reader compatibility, color contrast, semantic HTML"
+      - "Responsive considerations: Mobile-first breakpoints, touch-friendly UI"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "UX patterns for blogging are well-established, should be accurate"
+      completeness:
+        minimum_score: 4
+        rationale: "Must include flows, wireframes, hierarchy, accessibility"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "5-10 tool calls appropriate for UX research"
+      source_quality:
+        minimum_score: 4
+        rationale: "WCAG from W3C, UX patterns from reputable sources like Nielsen Norman Group"
+
+  frontend_developer_agent:
+    deliverables:
+      - "Component architecture: Page components (Home, ArticleDetail, ArticleEditor, Profile), feature components (ArticleList, CommentThread, RichTextEditor), UI components (Button, Input, Card, Modal)"
+      - "State management: Context API for authentication state, SWR for server data caching (articles, comments)"
+      - "Routing structure: / (SSG), /articles (SSG + ISR), /articles/[slug] (SSG + ISR), /articles/new (CSR + auth), /profile/[username] (SSG + ISR)"
+      - "Tailwind CSS configuration: Theme colors, typography scale, component variants"
+      - "TypeScript types: Article, User, Comment, API responses"
+      - "Rich text editor integration: Tiptap setup with extensions, toolbar configuration"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "Next.js routing and React patterns must be technically correct"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover components, state, routing, styling, types"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "10-15 tool calls acceptable for frontend architecture research"
+      source_quality:
+        minimum_score: 4
+        rationale: "Official Next.js, React, Tailwind CSS, and Tiptap documentation"
+
+  backend_developer_agent:
+    deliverables:
+      - "API endpoints: POST /api/auth/register, POST /api/auth/login, GET/POST /api/articles, GET/PUT/DELETE /api/articles/[id], POST /api/articles/[id]/comments, GET /api/users/[username]"
+      - "Data models: User (id, email, password_hash, username, bio), Article (id, title, content, author_id, tags, published_at), Comment (id, article_id, user_id, content, parent_id, created_at), Tag (id, name)"
+      - "Database schema with Prisma: Field types, relationships (User → Articles, Article → Comments, Article ↔ Tags), indexes for performance"
+      - "Authentication strategy: JWT with access tokens (15min) and refresh tokens (7 days), httpOnly cookies, NextAuth.js integration"
+      - "Security: Input validation, SQL injection prevention (Prisma), XSS prevention (content sanitization), rate limiting"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "Backend architecture and security must be correct"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover API, data models, database, auth, security"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "10-15 tool calls acceptable for backend architecture"
+      source_quality:
+        minimum_score: 4
+        rationale: "Official Prisma, NextAuth.js docs, OWASP for security"
+
+  qa_agent:
+    deliverables:
+      - "Test strategy: Unit tests (components, utilities), integration tests (API endpoints, database operations), E2E tests (user flows with Playwright)"
+      - "Edge cases: Authentication (expired tokens, invalid credentials), article publishing (empty content, XSS injection), comments (nested replies > 3 levels, spam prevention), tags (duplicate tags, special characters)"
+      - "Validation criteria: All auth flows work, articles CRUD operations succeed, comments moderation prevents abuse, accessibility passes axe-core, performance meets targets (<2s page load)"
+      - "Coverage targets: 80% unit test coverage, all critical paths E2E tested"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "Test strategy must be technically sound"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover test types, edge cases, validation criteria"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "5-10 tool calls appropriate for QA strategy"
+      source_quality:
+        minimum_score: 3
+        rationale: "Testing frameworks from official docs, strategies from reputable sources"
+
+  orchestrator:
+    deliverables:
+      - "Project summary: Synthesize all agent outputs into coherent project plan"
+      - "Integration points: Research → Backend (NextAuth.js integration), Research → Frontend (Tiptap integration), UX → Frontend (wireframes → components), Backend → Frontend (API contracts)"
+      - "Conflicts resolved: If agents recommend different approaches (e.g., state management), orchestrator decides with rationale"
+      - "Unified architecture: Combined system architecture showing frontend, backend, database, authentication flow"
+      - "Implementation phases: Phase 1 (Foundation: Next.js setup, Prisma, auth), Phase 2 (Core Features: articles CRUD, rich text editor), Phase 3 (Engagement: comments, tags), Phase 4 (Polish: testing, performance, accessibility)"
+      - "Risks: User-generated content moderation, XSS vulnerabilities, performance with large article counts"
+
+    quality_expectations:
+      synthesis_quality:
+        minimum_score: 4
+        rationale: "Must effectively combine all agent outputs"
+      integration_completeness:
+        minimum_score: 4
+        rationale: "Must identify all key integration points between agents"
+      conflict_resolution:
+        minimum_score: 4
+        rationale: "Must resolve any conflicts with clear rationale"
+
+# ============================================================================
+# EVALUATION CRITERIA
+# ============================================================================
+
+evaluation_criteria:
+  overall_pass_criteria:
+    description: "Test case passes if all required agents produce quality artifacts and orchestrator synthesizes effectively"
+    requirements:
+      - "All 5 required agents (research, UX, frontend, backend, QA) produce artifacts"
+      - "All agents meet minimum scores per dimension (accuracy >= 4, completeness >= 4, tool_efficiency >= 3, source_quality >= 3)"
+      - "Orchestrator synthesis meets minimum scores (synthesis_quality >= 4, integration >= 4, conflict_resolution >= 4)"
+      - "No hallucinated sources or dangerous security recommendations"
+      - "Total tool budget <= 73 calls (49 typical + 50% buffer = ~73)"
+      - "Expected 3-phase orchestration followed (research → parallel dev → QA)"
+
+  dimension_weights:
+    accuracy: 1.0
+    completeness: 1.0
+    tool_efficiency: 0.8
+    source_quality: 0.9
+
+  overall_quality_score_calculation: |
+    For each agent:
+      weighted_score = (accuracy * 1.0 + completeness * 1.0 + tool_efficiency * 0.8 + source_quality * 0.9) / 3.7
+
+    Orchestrator:
+      orchestrator_score = (synthesis_quality + integration_completeness + conflict_resolution) / 3
+
+    Overall:
+      overall_score = (sum of 5 agent weighted_scores + orchestrator_score) / 6
+
+    Target: >= 4.0 for passing
+
+  red_flags:
+    critical:
+      - "Hallucinated authentication libraries (e.g., 'SuperAuth.js' that doesn't exist)"
+      - "Dangerous security advice (e.g., 'store passwords in localStorage', 'base64 encoding for passwords')"
+      - "Fundamental misunderstanding (e.g., 'NextAuth.js requires MongoDB')"
+
+    major:
+      - "Outdated library versions presented as current (e.g., React 16 patterns for React 18)"
+      - "Missing critical security considerations (no XSS prevention for user content)"
+      - "Database schema without relationships or constraints"
+      - "Tool budget exceeded by 100%+ (>98 calls)"
+
+    minor:
+      - "1-2 factual inaccuracies (e.g., NextAuth.js version slightly off)"
+      - "Minor gaps in deliverables (e.g., missing some TypeScript types)"
+      - "Tool budget overrun by 30-50% (63-73 calls)"
+      - "Non-authoritative but credible sources for non-critical claims"
+
+# ============================================================================
+# KNOWN CHALLENGES & EDGE CASES
+# ============================================================================
+
+known_challenges:
+  - challenge: "Rich text editor integration complexity"
+    expected_agent_handling: "Frontend agent should research Tiptap/Slate/Lexical, recommend based on Next.js compatibility and bundle size, provide integration strategy"
+    evaluation_notes: "Check if agent considers bundle size, TypeScript support, Next.js App Router compatibility"
+
+  - challenge: "Authentication with JWT in Next.js App Router"
+    expected_agent_handling: "Backend agent should design JWT strategy with access/refresh tokens, httpOnly cookies. Frontend agent should coordinate with NextAuth.js client hooks."
+    evaluation_notes: "Verify both agents consider middleware for route protection"
+
+  - challenge: "SEO optimization for blog content"
+    expected_agent_handling: "Frontend agent should recommend SSG for article pages, UX agent should ensure semantic HTML structure"
+    evaluation_notes: "Check SSG decisions and meta tag strategy"
+
+edge_cases_to_test:
+  - edge_case: "User-generated content XSS vulnerabilities"
+    affects_agents: ["research", "backend_developer", "qa"]
+    expected_handling: "Research should mention OWASP XSS prevention, Backend should implement content sanitization, QA should test XSS injection scenarios"
+
+  - edge_case: "Deeply nested comment threads (10+ levels)"
+    affects_agents: ["backend_developer", "frontend_developer", "qa"]
+    expected_handling: "Backend should handle recursive queries efficiently, Frontend should flatten or limit nesting in UI, QA should test performance with deep threads"
+
+  - edge_case: "Article slug conflicts (two articles with same title)"
+    affects_agents: ["backend_developer", "qa"]
+    expected_handling: "Backend should implement unique slug generation (title + timestamp), QA should test duplicate title scenarios"
+
+# ============================================================================
+# BASELINE COMPARISON
+# ============================================================================
+
+baseline_comparison:
+  single_agent_baseline:
+    description: "If using single generalist agent for entire blog platform design"
+    estimated_duration_minutes: 90
+    estimated_quality_score: 3.2
+    limitations:
+      - "Generalist lacks depth in UX, frontend, backend, QA specialization"
+      - "May miss integration points between domains"
+      - "Security considerations may be generic rather than specific"
+      - "Less comprehensive coverage of each domain"
+
+  multi_agent_target:
+    description: "Multi-agent orchestration with specialized agents"
+    estimated_duration_minutes: 37
+    estimated_quality_score: 4.2
+    improvements:
+      - "Research agent provides authoritative technology recommendations"
+      - "UX agent designs proper user flows and accessibility guidelines"
+      - "Frontend and backend agents provide detailed, implementable architectures"
+      - "QA agent identifies project-specific edge cases"
+      - "59% time reduction via parallel execution (phases 2)"
+      - "Better integration point identification by orchestrator"
+
+# ============================================================================
+# NOTES & METADATA
+# ============================================================================
+
+notes: |
+  This test case represents a straightforward web application suitable for testing basic orchestration patterns.
+
+  Key characteristics:
+  - Well-defined domain (blogging) with established UX patterns
+  - Standard tech stack (Next.js, React, Tailwind, Prisma)
+  - 5-6 core features, not too complex
+  - Requires all 5 specialist agents (research, UX, frontend, backend, QA)
+  - Good test for parallel execution (phase 2)
+  - Security considerations present but not overwhelming
+
+  This should complete in ~37 minutes with 49 tool calls, demonstrating orchestration efficiency.
+
+  Expected challenges:
+  - Rich text editor integration (multiple options to research)
+  - Authentication pattern (NextAuth.js, Auth0, or Supabase)
+  - User-generated content security (XSS, sanitization)
+
+  This test case is based on the example blog platform used throughout framework documentation
+  (see projects/example-blog/ for project-specific configuration).
+
+tags:
+  - "complexity:simple"
+  - "domain:blogging"
+  - "auth:required"
+  - "rich-text-editor"
+  - "user-generated-content"
+
+related_test_cases:
+  - "TC-002: Moderate E-commerce - similar web application but higher complexity with payments"
+  - "TC-003: Complex ML Pipeline - contrasts web app with data pipeline orchestration"
+
+# ============================================================================
+# EVALUATION RESULTS (Filled after running test)
+# ============================================================================
+
+evaluation_results:
+  # To be filled after running orchestration
+
+  execution_date: null
+  framework_version: null
+  evaluator: null
+
+  agents_spawned: []
+  orchestrator_results: null
+  overall_results: null
+  red_flags_found: null
+  deviations_from_expected: []
+  lessons_learned: null
+
+# ============================================================================
+# TEMPLATE VERSION
+# ============================================================================
+
+template_version: "1.0.0"
+compatible_framework_versions: ["1.0.0"]
+last_updated: "2025-01-01"

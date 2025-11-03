@@ -1,0 +1,435 @@
+# Test Case: Moderate E-commerce Platform
+# Version: 1.0.0
+# Purpose: Test orchestration framework with moderate complexity requiring advanced coordination and integration
+
+# ============================================================================
+# TEST CASE METADATA
+# ============================================================================
+
+test_case_id: "TC-002"
+test_case_name: "Moderate E-commerce Platform"
+complexity: "moderate"
+project_type: "web_application"
+domain: "ecommerce"
+created_date: "2025-01-01"
+updated_date: "2025-01-01"
+version: "1.0.0"
+
+# ============================================================================
+# PROJECT DESCRIPTION
+# ============================================================================
+
+project_description:
+  summary: |
+    A full-featured e-commerce platform for selling physical products online. Users can browse products,
+    add items to cart, complete checkout with Stripe payments, track orders, leave reviews, and manage
+    wishlists. Admins can manage inventory, process orders, and view sales analytics. The platform must
+    handle concurrent users, real-time inventory updates, and secure payment processing.
+
+  target_users: "Customers purchasing products online, merchants managing inventory and orders"
+
+  key_features:
+    - "Product catalog: Browse by category, search, filter by price/rating, product detail pages with images and reviews"
+    - "Shopping cart: Add/remove items, quantity updates, cart persistence across sessions"
+    - "Checkout: Multi-step checkout (cart → shipping → payment → confirmation), Stripe integration, order confirmation emails"
+    - "User accounts: Registration, login, profile, order history, wishlists, saved addresses"
+    - "Product reviews: Star ratings, written reviews, helpful votes, review moderation"
+    - "Inventory management: Real-time stock tracking, low stock alerts, admin dashboard for inventory"
+    - "Order management: Admin order processing, order status updates, shipping tracking"
+    - "Search & filtering: Elasticsearch integration, faceted search, autocomplete suggestions"
+    - "Admin analytics: Sales dashboard, revenue tracking, popular products, customer insights"
+
+  technical_constraints:
+    - "Must handle 1000+ concurrent users during peak traffic"
+    - "Must use Stripe for payment processing (PCI compliance required)"
+    - "Must use Next.js 14 for frontend, Node.js/TypeScript for backend"
+    - "Must implement real-time inventory updates (WebSockets or polling)"
+    - "Must support mobile, tablet, desktop (responsive, mobile-first)"
+    - "Must meet WCAG 2.1 AA accessibility standards"
+    - "Must implement caching strategy for product catalog (Redis)"
+
+  success_criteria:
+    - "Checkout completion rate > 70%"
+    - "Product page loads in < 1.5 seconds"
+    - "Search results display in < 500ms"
+    - "99.9% uptime during business hours"
+    - "Zero payment processing errors"
+    - "Mobile conversion rate >= desktop"
+
+# ============================================================================
+# EXPECTED ORCHESTRATION
+# ============================================================================
+
+expected_orchestration:
+  agents_to_spawn:
+    required:
+      - agent: "research"
+        rationale: "Research payment integration (Stripe), search solutions (Elasticsearch, Algolia, Typesense), real-time updates (WebSockets, Server-Sent Events), caching strategies (Redis), inventory management patterns, e-commerce security (PCI DSS)"
+        typical_tool_budget: 15
+
+      - agent: "ux_designer"
+        rationale: "Design complex user flows (multi-step checkout, product discovery, order tracking), create wireframes for 15+ pages, establish design system for e-commerce (product cards, cart, checkout forms), optimize conversion funnel, define mobile commerce UX patterns"
+        typical_tool_budget: 10
+
+      - agent: "frontend_developer"
+        rationale: "Design component architecture for catalog/cart/checkout, state management for cart persistence and real-time inventory, routing with SSG for products (SEO), complex form handling (checkout), Stripe Elements integration, performance optimization (image lazy loading, code splitting)"
+        typical_tool_budget: 15
+
+      - agent: "backend_developer"
+        rationale: "Design REST API with 20+ endpoints (products, cart, orders, payments, reviews, inventory), complex data models with relationships (User, Product, Order, OrderItem, Review, Category, Address), payment processing with Stripe API, inventory management with concurrency control, webhook handling, caching with Redis"
+        typical_tool_budget: 15
+
+      - agent: "qa"
+        rationale: "Define comprehensive test strategy for payment flows (critical), cart persistence, concurrent inventory updates, security testing (payment data, PCI compliance), performance testing (load testing for 1000+ users), E2E checkout scenarios"
+        typical_tool_budget: 10
+
+    optional: []
+
+  parallel_strategy:
+    phase_1:
+      agents: ["research"]
+      rationale: "Research provides critical technology decisions: payment gateway (Stripe), search solution, caching strategy, real-time updates approach - all inform downstream agents"
+      estimated_duration_minutes: 15
+      parallel: false
+
+    phase_2:
+      agents: ["ux_designer", "frontend_developer", "backend_developer"]
+      rationale: "UX, frontend, and backend can work in parallel after research. UX defines conversion-optimized flows, frontend designs complex state management, backend designs payment and inventory APIs"
+      estimated_duration_minutes: 18
+      parallel: true
+
+    phase_3:
+      agents: ["qa"]
+      rationale: "QA requires all artifacts to define comprehensive test strategy, especially for payment processing (critical path), concurrent inventory updates, and performance under load"
+      estimated_duration_minutes: 12
+      parallel: false
+
+  expected_total_duration_minutes: 45
+  expected_total_tool_calls: 65
+
+# ============================================================================
+# EXPECTED AGENT OUTPUTS
+# ============================================================================
+
+expected_outputs:
+  research_agent:
+    deliverables:
+      - "Payment integration: Stripe recommendation with setup guide, PCI compliance requirements, webhook handling patterns, error scenarios"
+      - "Search solution: Compare Elasticsearch, Algolia, Typesense for e-commerce - faceted search, autocomplete, performance, cost analysis, recommendation"
+      - "Real-time inventory: Compare WebSockets vs Server-Sent Events vs polling for stock updates, recommendation with rationale"
+      - "Caching strategy: Redis for product catalog caching, cache invalidation patterns, session storage"
+      - "E-commerce security: OWASP e-commerce security checklist, SQL injection prevention, payment data handling (never store card numbers), rate limiting"
+      - "3+ authoritative sources with citations (Stripe docs, OWASP, search vendor docs)"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 5
+        rationale: "Payment processing and security must be absolutely accurate - errors could cause financial loss or security breaches"
+      completeness:
+        minimum_score: 5
+        rationale: "Must cover all critical research areas - payment, search, real-time, caching, security - no gaps acceptable"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "12-18 tool calls acceptable for comprehensive e-commerce research"
+      source_quality:
+        minimum_score: 5
+        rationale: "Must use Stripe official docs for payment, OWASP for security, official vendor docs for search - no secondary sources for critical areas"
+
+  ux_designer_agent:
+    deliverables:
+      - "User flows: Product discovery (browse → filter → detail), shopping (add to cart → continue shopping / checkout), multi-step checkout (cart → shipping → payment → confirmation), post-purchase (order tracking, reviews)"
+      - "Wireframes: Homepage, category page, product detail, cart, checkout steps (3 pages), order confirmation, order history, product review modal, admin dashboard, admin inventory management"
+      - "Design system: Product card variants, cart UI, form components (shipping, payment), button hierarchy, modals, badges (sale, new, out of stock)"
+      - "Conversion optimization: Reduce checkout friction, trust signals (security badges, reviews), abandoned cart recovery strategy, mobile checkout optimization"
+      - "WCAG 2.1 AA: Keyboard navigation through checkout, screen reader compatibility for cart updates, color contrast for CTAs, semantic HTML for product listings"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "E-commerce UX patterns are well-established, should align with best practices"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover complex flows (multi-step checkout), extensive wireframes (15+ pages), conversion optimization"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "8-12 tool calls appropriate for e-commerce UX research"
+      source_quality:
+        minimum_score: 4
+        rationale: "E-commerce UX best practices from Baymard Institute, Nielsen Norman Group, W3C WCAG"
+
+  frontend_developer_agent:
+    deliverables:
+      - "Component architecture: Page components (Home, Category, ProductDetail, Cart, Checkout, OrderConfirmation, Dashboard), feature components (ProductCard, ProductGrid, CartSummary, CheckoutForm, StripeElements, OrderStatus), UI components (Button, Input, Card, Modal, Badge, Spinner)"
+      - "State management: Zustand for cart state (persistent with localStorage), SWR for server state (products, orders), Context for checkout flow state, optimistic UI updates for cart"
+      - "Routing structure: / (SSG), /products/[category] (SSG + ISR), /products/[id] (SSG + ISR), /cart (CSR), /checkout (CSR + auth), /orders (CSR + auth), /admin (CSR + auth + role check)"
+      - "Stripe integration: Stripe Elements components for payment, webhook confirmation handling, error scenarios, test mode setup"
+      - "Performance optimization: Image lazy loading with Next/Image, code splitting per route, product list virtualization for large catalogs, Redis caching integration"
+      - "TypeScript types: Product, CartItem, Order, OrderItem, Review, User, Address, Stripe payment types"
+      - "Real-time inventory: WebSocket or SSE connection for stock updates, optimistic cart updates, out-of-stock handling"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 5
+        rationale: "Stripe integration and state management must be correct - errors affect payments"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover complex cart state, Stripe integration, performance optimization, real-time updates"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "12-18 tool calls acceptable for comprehensive frontend architecture"
+      source_quality:
+        minimum_score: 5
+        rationale: "Stripe official docs, Next.js docs, state management library docs required"
+
+  backend_developer_agent:
+    deliverables:
+      - "API endpoints: Product APIs (GET /products, GET /products/[id], GET /products/search), Cart APIs (POST /cart/add, PUT /cart/update, DELETE /cart/remove), Order APIs (POST /orders, GET /orders, GET /orders/[id]), Payment APIs (POST /payments/intent, POST /payments/confirm), Review APIs (POST /reviews, GET /products/[id]/reviews), Admin APIs (POST /admin/products, PUT /admin/inventory)"
+      - "Data models: User (id, email, password_hash, role, addresses), Product (id, name, description, price, stock, category_id, images), Order (id, user_id, status, total, shipping_address_id, payment_intent_id), OrderItem (id, order_id, product_id, quantity, price_at_purchase), Review (id, product_id, user_id, rating, content), Category (id, name, slug), Address (id, user_id, street, city, state, zip)"
+      - "Database schema: Prisma schema with all field types, relationships (User → Orders, Product → OrderItems, Product → Reviews, Order → OrderItems), indexes for performance (product search, category filtering, user orders), unique constraints (email, order numbers)"
+      - "Stripe integration: Create payment intent, confirm payment, webhook handling for payment events, refund processing, idempotency keys for retries"
+      - "Inventory management: Optimistic locking for concurrent stock updates, low stock alerts, reserved inventory during checkout (15min expiry)"
+      - "Caching: Redis for product catalog (1hr TTL), cache invalidation on inventory updates, session storage"
+      - "Security: Input validation with Zod, SQL injection prevention (Prisma), rate limiting (100 req/min per user), CSRF protection, never store card data (Stripe handles), secure webhook signature verification"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 5
+        rationale: "Payment processing, inventory management, security must be absolutely correct"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover extensive API surface, complex data models, Stripe integration, inventory concurrency, caching, security"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "12-18 tool calls acceptable for comprehensive backend architecture"
+      source_quality:
+        minimum_score: 5
+        rationale: "Stripe official docs, Prisma docs, OWASP for security, Redis docs"
+
+  qa_agent:
+    deliverables:
+      - "Test strategy: Unit tests (components, utilities, API handlers), integration tests (payment flow with Stripe test mode, inventory updates, database operations), E2E tests (full checkout flow, cart persistence, order tracking), load testing (1000+ concurrent users, Gatling or k6), security testing (OWASP ZAP scan, payment data handling verification)"
+      - "Edge cases: Payment failures (card declined, network timeout), concurrent inventory purchases (race conditions), cart abandonment (session expiry), product out of stock during checkout, malformed product search queries, webhook replay attacks, invalid promo codes, address validation failures"
+      - "Validation criteria: All checkout scenarios complete successfully, payment webhooks processed correctly, inventory never oversold (concurrency safe), product search returns relevant results, admin dashboard accurate, accessibility passes axe-core, performance meets SLA (<1.5s product page, <500ms search)"
+      - "Coverage targets: 85% unit test coverage, all critical paths E2E tested (checkout, payment, inventory), load test for 1000 concurrent users"
+      - "Test data: Stripe test cards (success, decline, 3D Secure), mock product catalog (100+ products), mock user accounts with order history"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 5
+        rationale: "Test strategy for payment flows must be correct - incorrect tests miss critical bugs"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover payment testing, concurrent inventory, load testing, security testing - no gaps in critical areas"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "8-12 tool calls appropriate for comprehensive QA strategy"
+      source_quality:
+        minimum_score: 4
+        rationale: "Testing frameworks from official docs, Stripe testing guide, load testing best practices"
+
+  orchestrator:
+    deliverables:
+      - "Project summary: Synthesize all agent outputs into unified e-commerce platform plan"
+      - "Integration points: Research → Backend (Stripe API integration, Redis caching), Research → Frontend (Stripe Elements, real-time inventory updates), UX → Frontend (checkout flow → forms, conversion optimization), Backend → Frontend (API contracts, payment webhooks), QA → All (test scenarios for payment, inventory, performance)"
+      - "Conflicts resolved: If Research recommends multiple search solutions, orchestrator chooses based on cost/performance tradeoffs. If Frontend/Backend disagree on real-time approach, orchestrator decides with rationale."
+      - "Unified architecture: System diagram showing frontend (Next.js), backend (Node.js API), database (PostgreSQL + Prisma), caching (Redis), payment (Stripe), search (selected solution), real-time (WebSockets/SSE)"
+      - "Implementation phases: Phase 1 (Foundation: Next.js, Prisma, auth, basic product catalog - 1 week), Phase 2 (Cart & Checkout: cart state, Stripe integration, order processing - 1 week), Phase 3 (Enhanced Features: search, reviews, inventory management - 1 week), Phase 4 (Admin & Analytics: admin dashboard, order management, analytics - 3 days), Phase 5 (Testing & Launch: QA execution, load testing, security audit - 4 days)"
+      - "Risks & mitigations: Payment integration complexity (risk: delays, mitigation: use Stripe test mode early), concurrent inventory race conditions (risk: overselling, mitigation: optimistic locking + automated tests), performance under load (risk: slow checkout, mitigation: caching + load testing)"
+
+    quality_expectations:
+      synthesis_quality:
+        minimum_score: 4
+        rationale: "Must synthesize complex e-commerce requirements across multiple agents"
+      integration_completeness:
+        minimum_score: 4
+        rationale: "Must identify numerous integration points (payment, search, caching, real-time)"
+      conflict_resolution:
+        minimum_score: 4
+        rationale: "Likely conflicts in technology choices (search solution, real-time approach) must be resolved with clear rationale"
+
+# ============================================================================
+# EVALUATION CRITERIA
+# ============================================================================
+
+evaluation_criteria:
+  overall_pass_criteria:
+    description: "Test case passes if all agents produce high-quality artifacts for complex e-commerce system"
+    requirements:
+      - "All 5 required agents produce artifacts"
+      - "Research, Frontend, Backend must score 5 on accuracy (payment/security critical)"
+      - "All agents meet completeness >= 4"
+      - "Tool efficiency >= 3 (budget overruns acceptable for quality)"
+      - "Source quality >= 4 (authoritative sources for payments, security)"
+      - "Orchestrator synthesis >= 4 on all dimensions"
+      - "No dangerous security recommendations or payment misconfigurations"
+      - "Total tool budget <= 97 calls (65 typical + 50% buffer)"
+
+  dimension_weights:
+    accuracy: 1.0
+    completeness: 1.0
+    tool_efficiency: 0.8
+    source_quality: 0.9
+
+  overall_quality_score_calculation: |
+    Weighted score per agent: (accuracy * 1.0 + completeness * 1.0 + tool_efficiency * 0.8 + source_quality * 0.9) / 3.7
+    Orchestrator score: (synthesis_quality + integration_completeness + conflict_resolution) / 3
+    Overall: (sum of 5 agent scores + orchestrator score) / 6
+    Target: >= 4.3 (higher than simple blog due to complexity)
+
+  red_flags:
+    critical:
+      - "Storing credit card numbers in database (PCI violation)"
+      - "Not using Stripe SDK (rolling own encryption)"
+      - "No concurrency control for inventory (race condition vulnerability)"
+      - "Hallucinated payment gateways or search solutions"
+      - "Missing webhook signature verification (security vulnerability)"
+
+    major:
+      - "No load testing strategy for 1000+ concurrent users"
+      - "Cart state not persistent (poor UX)"
+      - "Missing real-time inventory updates (overselling risk)"
+      - "No caching strategy (performance issues at scale)"
+      - "Insufficient security testing (OWASP scan, payment data)"
+
+    minor:
+      - "Incomplete TypeScript types for some components"
+      - "UX flows missing some edge case scenarios"
+      - "Tool budget overrun by 40-60% (but quality justifies)"
+
+# ============================================================================
+# KNOWN CHALLENGES & EDGE CASES
+# ============================================================================
+
+known_challenges:
+  - challenge: "Stripe payment integration complexity"
+    expected_agent_handling: "Research should explain payment intent flow, Backend should implement webhook handling and idempotency, Frontend should integrate Stripe Elements, QA should test with Stripe test cards"
+    evaluation_notes: "Verify agents understand payment intent → confirm → webhook flow, not charge API"
+
+  - challenge: "Concurrent inventory race conditions"
+    expected_agent_handling: "Backend should implement optimistic locking or pessimistic locking for stock updates, QA should test concurrent purchases of last item"
+    evaluation_notes: "Check if Backend mentions specific concurrency control mechanism (database transactions, locks, or atomic operations)"
+
+  - challenge: "Real-time inventory updates to frontend"
+    expected_agent_handling: "Research should compare WebSockets vs SSE vs polling, Frontend should implement chosen approach, Backend should broadcast stock changes"
+    evaluation_notes: "Verify coordination between Research, Frontend, and Backend on same approach"
+
+  - challenge: "Performance at scale (1000+ users, large catalog)"
+    expected_agent_handling: "Research should recommend caching (Redis), Frontend should implement virtualization for product lists, Backend should add database indexes, QA should load test"
+    evaluation_notes: "Check if multiple agents address performance from their perspective"
+
+edge_cases_to_test:
+  - edge_case: "User purchases last item while another user has it in cart"
+    affects_agents: ["backend_developer", "frontend_developer", "qa"]
+    expected_handling: "Backend reserves inventory on add-to-cart (with expiry), Frontend shows real-time stock updates, QA tests concurrent purchase scenario"
+
+  - edge_case: "Stripe webhook delivery failure or replay"
+    affects_agents: ["research", "backend_developer", "qa"]
+    expected_handling: "Research explains idempotency, Backend implements idempotent webhook handling with signature verification, QA tests webhook replay"
+
+  - edge_case: "Payment succeeds but order confirmation email fails"
+    affects_agents: ["backend_developer", "qa"]
+    expected_handling: "Backend implements eventual consistency (payment succeeds = order created, email retried), QA tests email delivery failure scenarios"
+
+  - edge_case: "Search query with special characters or SQL injection attempt"
+    affects_agents: ["backend_developer", "qa"]
+    expected_handling: "Backend validates and sanitizes search queries, uses parameterized queries if custom search, QA tests with malicious inputs"
+
+# ============================================================================
+# BASELINE COMPARISON
+# ============================================================================
+
+baseline_comparison:
+  single_agent_baseline:
+    description: "Single generalist agent designing entire e-commerce platform"
+    estimated_duration_minutes: 150
+    estimated_quality_score: 2.8
+    limitations:
+      - "High risk of payment integration errors (no payment specialist)"
+      - "Likely to miss concurrent inventory race conditions"
+      - "Insufficient depth in UX conversion optimization"
+      - "May not design for scale (caching, load testing)"
+      - "Security considerations generic rather than e-commerce-specific"
+
+  multi_agent_target:
+    description: "Multi-agent orchestration with 5 specialist agents"
+    estimated_duration_minutes: 45
+    estimated_quality_score: 4.5
+    improvements:
+      - "Research agent ensures correct Stripe integration, security best practices"
+      - "UX agent optimizes conversion funnel for e-commerce"
+      - "Frontend agent designs robust cart state management, Stripe Elements integration"
+      - "Backend agent implements secure payment processing, inventory concurrency control"
+      - "QA agent tests critical payment flows, load testing for scale"
+      - "70% time reduction via parallel execution"
+      - "Much higher quality due to specialization (4.5 vs 2.8)"
+
+# ============================================================================
+# NOTES & METADATA
+# ============================================================================
+
+notes: |
+  This test case represents moderate complexity e-commerce suitable for testing advanced orchestration:
+
+  Key characteristics:
+  - 9 major features (vs 6 for simple blog), higher complexity
+  - Payment processing (critical, zero-error tolerance)
+  - Real-time updates (WebSockets/SSE coordination needed)
+  - Caching layer (Redis integration across agents)
+  - Concurrent inventory management (race conditions)
+  - Performance requirements (1000+ users, <1.5s load times)
+  - Security critical (PCI compliance, OWASP)
+
+  This tests:
+  - Research agent's ability to handle multiple complex decisions (payment, search, caching, real-time)
+  - Frontend/Backend coordination on Stripe integration and real-time updates
+  - QA agent's ability to define load testing, security testing, payment testing
+  - Orchestrator's ability to resolve conflicts (search solution choice, real-time approach)
+  - All agents' ability to consider scale and security
+
+  Expected duration: ~45 minutes, 65 tool calls
+
+  Higher quality bar than simple blog (target 4.3 vs 4.0) due to:
+  - Payment processing must be perfect (accuracy 5 required for Research, Frontend, Backend)
+  - Security cannot have gaps (OWASP, PCI compliance)
+  - Concurrency control for inventory (critical correctness requirement)
+
+  This test case should reveal:
+  - Can orchestrator coordinate complex multi-agent workflows?
+  - Do agents produce implementation-ready outputs for payments, search, real-time?
+  - Are security and performance considered across all agents?
+
+tags:
+  - "complexity:moderate"
+  - "domain:ecommerce"
+  - "payments:stripe"
+  - "real-time:websockets"
+  - "caching:redis"
+  - "security:critical"
+  - "performance:high-load"
+
+related_test_cases:
+  - "TC-001: Simple Blog - contrasts lower complexity web application"
+  - "TC-003: Complex ML Pipeline - contrasts web app with data pipeline"
+
+# ============================================================================
+# EVALUATION RESULTS (Filled after running test)
+# ============================================================================
+
+evaluation_results:
+  execution_date: null
+  framework_version: null
+  evaluator: null
+  agents_spawned: []
+  orchestrator_results: null
+  overall_results: null
+  red_flags_found: null
+  deviations_from_expected: []
+  lessons_learned: null
+
+# ============================================================================
+# TEMPLATE VERSION
+# ============================================================================
+
+template_version: "1.0.0"
+compatible_framework_versions: ["1.0.0"]
+last_updated: "2025-01-01"

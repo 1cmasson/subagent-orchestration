@@ -1,0 +1,527 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/your-org/subagent-orchestration/schemas/qa-artifact.schema.json",
+  "title": "QA Agent Artifact",
+  "description": "Schema for QA Agent output artifacts containing test strategy, edge cases, and validation criteria",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["metadata", "content"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Artifact metadata for tracking and validation",
+      "required": [
+        "agent_role",
+        "schema_version",
+        "timestamp",
+        "project_id",
+        "model_used"
+      ],
+      "properties": {
+        "agent_role": {
+          "type": "string",
+          "description": "Agent role that produced this artifact",
+          "enum": ["qa"],
+          "example": "qa"
+        },
+        "agent_id": {
+          "type": "string",
+          "description": "Unique identifier for this agent instance",
+          "pattern": "^qa-[0-9]{3,}$",
+          "example": "qa-001"
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "Version of this schema used for validation",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "example": "1.0.0"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when artifact was created",
+          "example": "2025-01-01T12:00:00Z"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project identifier this artifact belongs to",
+          "minLength": 1,
+          "example": "blog-platform-001"
+        },
+        "model_used": {
+          "type": "string",
+          "description": "Claude model used for generation",
+          "pattern": "^claude-(opus|sonnet|haiku)-[0-9]",
+          "example": "claude-sonnet-4-20250514"
+        },
+        "tool_calls_used": {
+          "type": "integer",
+          "description": "Number of tool calls used by agent",
+          "minimum": 0,
+          "maximum": 50,
+          "example": 8
+        }
+      },
+      "additionalProperties": false
+    },
+    "content": {
+      "type": "object",
+      "description": "QA strategy and test specifications",
+      "required": ["test_strategy", "edge_cases", "validation_criteria"],
+      "properties": {
+        "test_strategy": {
+          "type": "object",
+          "description": "Comprehensive testing approach",
+          "required": ["approach", "coverage_targets"],
+          "properties": {
+            "approach": {
+              "type": "string",
+              "description": "Overall testing strategy",
+              "minLength": 50,
+              "maxLength": 2000,
+              "example": "Multi-level testing with unit tests for component logic (Jest + RTL), integration tests for API endpoints (Supertest), and E2E tests for critical user flows (Playwright). Automated tests run in CI on every commit. Security testing includes OWASP Top 10 coverage."
+            },
+            "coverage_targets": {
+              "type": "object",
+              "description": "Code coverage targets per test level",
+              "properties": {
+                "unit_tests": {
+                  "type": "object",
+                  "properties": {
+                    "target_percentage": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "example": 75
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "What unit tests cover",
+                      "minLength": 10,
+                      "maxLength": 300,
+                      "example": "Component logic, utility functions, custom hooks"
+                    }
+                  }
+                },
+                "integration_tests": {
+                  "type": "object",
+                  "properties": {
+                    "target_percentage": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "example": 60
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "What integration tests cover",
+                      "minLength": 10,
+                      "maxLength": 300,
+                      "example": "API endpoints, database interactions, service integrations"
+                    }
+                  }
+                },
+                "e2e_tests": {
+                  "type": "object",
+                  "properties": {
+                    "critical_flows": {
+                      "type": "integer",
+                      "description": "Number of critical flows to test",
+                      "minimum": 1,
+                      "example": 8
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "What E2E tests cover",
+                      "minLength": 10,
+                      "maxLength": 300,
+                      "example": "Complete user journeys from login to goal completion"
+                    }
+                  }
+                }
+              }
+            },
+            "testing_frameworks": {
+              "type": "object",
+              "description": "Frameworks and tools for each test level",
+              "properties": {
+                "unit": {
+                  "type": "string",
+                  "description": "Unit testing framework",
+                  "example": "Jest + React Testing Library"
+                },
+                "integration": {
+                  "type": "string",
+                  "description": "Integration testing tools",
+                  "example": "Supertest for API tests, Jest for component integration"
+                },
+                "e2e": {
+                  "type": "string",
+                  "description": "E2E testing framework",
+                  "example": "Playwright"
+                },
+                "security": {
+                  "type": "string",
+                  "description": "Security testing tools",
+                  "example": "OWASP ZAP for automated security scans"
+                },
+                "accessibility": {
+                  "type": "string",
+                  "description": "Accessibility testing tools",
+                  "example": "axe-core for automated a11y tests"
+                }
+              }
+            },
+            "ci_integration": {
+              "type": "object",
+              "description": "How tests integrate with CI/CD",
+              "properties": {
+                "on_commit": {
+                  "type": "array",
+                  "description": "Tests run on every commit",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": ["unit tests", "integration tests", "linting"]
+                },
+                "on_pr": {
+                  "type": "array",
+                  "description": "Tests run on pull request",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": ["unit tests", "integration tests", "e2e tests", "accessibility tests"]
+                },
+                "on_deploy": {
+                  "type": "array",
+                  "description": "Tests run before deployment",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": ["smoke tests", "security scans"]
+                },
+                "fail_conditions": {
+                  "type": "array",
+                  "description": "Conditions that fail the build",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": ["Test failures", "Coverage drop >5%", "Security vulnerabilities (high/critical)"]
+                }
+              }
+            },
+            "test_environment": {
+              "type": "object",
+              "description": "Test environment requirements",
+              "properties": {
+                "database": {
+                  "type": "string",
+                  "description": "Database for testing",
+                  "example": "PostgreSQL test database with seeded data"
+                },
+                "external_services": {
+                  "type": "string",
+                  "description": "How external services are handled",
+                  "example": "Mock external APIs with MSW (Mock Service Worker)"
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "edge_cases": {
+          "type": "array",
+          "description": "Edge cases and boundary conditions to test",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["scenario", "expected_behavior", "priority"],
+            "properties": {
+              "scenario": {
+                "type": "string",
+                "description": "Edge case scenario",
+                "minLength": 10,
+                "maxLength": 500,
+                "example": "User submits form while JWT token expires mid-request"
+              },
+              "category": {
+                "type": "string",
+                "enum": ["authentication", "authorization", "validation", "network", "data", "boundary", "concurrency", "security"],
+                "description": "Edge case category",
+                "example": "authentication"
+              },
+              "expected_behavior": {
+                "type": "string",
+                "description": "What should happen",
+                "minLength": 10,
+                "maxLength": 500,
+                "example": "API returns 401 Unauthorized, frontend catches error, refreshes token, automatically retries request"
+              },
+              "priority": {
+                "type": "string",
+                "enum": ["critical", "high", "medium", "low"],
+                "description": "Test priority",
+                "example": "high"
+              },
+              "related_feature": {
+                "type": "string",
+                "description": "Feature this edge case relates to",
+                "minLength": 3,
+                "maxLength": 100,
+                "example": "Authentication"
+              },
+              "test_method": {
+                "type": "string",
+                "enum": ["unit", "integration", "e2e", "manual"],
+                "description": "How to test this edge case",
+                "example": "integration"
+              },
+              "reproduction_steps": {
+                "type": "array",
+                "description": "Steps to reproduce",
+                "items": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 200
+                },
+                "example": ["Login with user", "Wait 16 minutes for token expiry", "Submit form", "Verify auto-retry after token refresh"]
+              },
+              "notes": {
+                "type": "string",
+                "description": "Additional notes",
+                "maxLength": 500,
+                "example": "This scenario requires mocking time or adjusting token expiry for testing"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "validation_criteria": {
+          "type": "array",
+          "description": "Acceptance criteria for features",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["criterion", "test_method"],
+            "properties": {
+              "criterion": {
+                "type": "string",
+                "description": "Acceptance criterion",
+                "minLength": 10,
+                "maxLength": 500,
+                "example": "User can successfully create an article with title, content, and tags"
+              },
+              "feature": {
+                "type": "string",
+                "description": "Feature this criterion validates",
+                "minLength": 3,
+                "maxLength": 100,
+                "example": "Article Creation"
+              },
+              "test_method": {
+                "type": "string",
+                "enum": ["automated", "manual", "both"],
+                "description": "How criterion is validated",
+                "example": "automated"
+              },
+              "success_metrics": {
+                "type": "array",
+                "description": "Measurable success criteria",
+                "items": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 200
+                },
+                "example": ["Article appears in database", "Article ID returned in response", "Validation errors shown for invalid inputs"]
+              },
+              "test_cases": {
+                "type": "array",
+                "description": "Specific test cases for this criterion",
+                "items": {
+                  "type": "object",
+                  "required": ["name", "steps", "expected_result"],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Test case name",
+                      "minLength": 5,
+                      "maxLength": 100,
+                      "example": "Create article with valid inputs"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "description": "Test steps",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 200
+                      },
+                      "example": ["Navigate to /articles/new", "Fill in title: 'Test Article'", "Fill in content: 'Article content'", "Add tags: 'tech', 'tutorial'", "Click Submit"]
+                    },
+                    "expected_result": {
+                      "type": "string",
+                      "description": "Expected outcome",
+                      "minLength": 10,
+                      "maxLength": 300,
+                      "example": "Article created successfully, user redirected to article detail page, success message shown"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": ["happy_path", "error_path", "boundary", "negative"],
+                      "example": "happy_path"
+                    }
+                  }
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "security_testing": {
+          "type": "object",
+          "description": "Security testing requirements",
+          "properties": {
+            "owasp_coverage": {
+              "type": "array",
+              "description": "OWASP Top 10 vulnerabilities to test",
+              "items": {
+                "type": "object",
+                "required": ["vulnerability", "test_approach"],
+                "properties": {
+                  "vulnerability": {
+                    "type": "string",
+                    "description": "OWASP vulnerability name",
+                    "example": "SQL Injection"
+                  },
+                  "test_approach": {
+                    "type": "string",
+                    "description": "How to test for this vulnerability",
+                    "minLength": 20,
+                    "maxLength": 500,
+                    "example": "Test all input fields with SQL injection payloads. Verify parameterized queries are used throughout codebase."
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": ["critical", "high", "medium", "low"],
+                    "example": "critical"
+                  }
+                }
+              }
+            },
+            "authentication_tests": {
+              "type": "array",
+              "description": "Authentication-specific security tests",
+              "items": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 300
+              },
+              "example": ["Verify passwords are hashed (not stored in plain text)", "Test token expiration and refresh", "Verify session invalidation on logout", "Test protection against CSRF attacks"]
+            },
+            "authorization_tests": {
+              "type": "array",
+              "description": "Authorization-specific tests",
+              "items": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 300
+              },
+              "example": ["Verify users can only access their own resources", "Test role-based access control (RBAC)", "Attempt privilege escalation attacks"]
+            }
+          }
+        },
+        "accessibility_testing": {
+          "type": "object",
+          "description": "Accessibility testing requirements",
+          "properties": {
+            "wcag_level": {
+              "type": "string",
+              "enum": ["A", "AA", "AAA"],
+              "description": "Target WCAG conformance level",
+              "example": "AA"
+            },
+            "automated_tests": {
+              "type": "array",
+              "description": "Automated accessibility tests",
+              "items": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 300
+              },
+              "example": ["Run axe-core on all pages", "Verify all images have alt text", "Check color contrast ratios", "Validate semantic HTML"]
+            },
+            "manual_tests": {
+              "type": "array",
+              "description": "Manual accessibility tests",
+              "items": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 300
+              },
+              "example": ["Navigate entire site with keyboard only", "Test with screen reader (NVDA/JAWS)", "Verify focus indicators visible", "Test form error announcements"]
+            }
+          }
+        },
+        "regression_testing": {
+          "type": "object",
+          "description": "Regression testing strategy",
+          "properties": {
+            "strategy": {
+              "type": "string",
+              "description": "Regression testing approach",
+              "minLength": 50,
+              "maxLength": 1000,
+              "example": "Maintain regression test suite covering critical functionality. Run full regression suite before each release. Add new test cases when bugs are fixed to prevent recurrence."
+            },
+            "critical_paths": {
+              "type": "array",
+              "description": "Critical user paths to always test",
+              "items": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 200
+              },
+              "example": ["User registration and login", "Article creation and publishing", "Comment posting", "Profile update"]
+            }
+          }
+        },
+        "performance_testing": {
+          "type": "object",
+          "description": "Performance testing considerations (if applicable)",
+          "properties": {
+            "load_testing": {
+              "type": "string",
+              "description": "Load testing requirements",
+              "minLength": 20,
+              "maxLength": 500,
+              "example": "Test API can handle 100 concurrent users. Monitor response times under load. Identify bottlenecks."
+            },
+            "performance_benchmarks": {
+              "type": "array",
+              "description": "Performance targets",
+              "items": {
+                "type": "object",
+                "required": ["metric", "target"],
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "description": "Performance metric",
+                    "example": "Page load time"
+                  },
+                  "target": {
+                    "type": "string",
+                    "description": "Target value",
+                    "example": "< 2 seconds on 3G"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

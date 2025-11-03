@@ -1,0 +1,208 @@
+# Model Configuration for Multi-Agent Orchestration Framework
+# Version: 1.0.0
+#
+# This file defines which Claude model is used for each agent role.
+# Models can be overridden at the project level for specific use cases.
+
+# Default model assignments per agent role
+# Based on Anthropic's research: balance cost vs. performance for each role
+default_models:
+  # Orchestrator: Coordinates all agents, creates delegations, synthesizes results
+  # Default: Sonnet 4.5 for high-quality planning with good cost efficiency
+  orchestrator: claude-sonnet-4-20250514
+
+  # Research Agent: Technology research, best practices, security analysis
+  # Default: Sonnet 4 for balanced research capabilities
+  research_agent: claude-sonnet-4-20250514
+
+  # UX Designer Agent: User flows, wireframes, component hierarchy
+  # Default: Sonnet 4 for creative design thinking
+  ux_designer_agent: claude-sonnet-4-20250514
+
+  # Frontend Developer Agent: React/Next.js/Tailwind architecture
+  # Default: Sonnet 4 for solid code generation
+  frontend_dev_agent: claude-sonnet-4-20250514
+
+  # Backend Developer Agent: API design, data models, authentication
+  # Default: Sonnet 4 for robust backend architecture
+  backend_dev_agent: claude-sonnet-4-20250514
+
+  # QA Agent: Test strategy, edge cases, validation criteria
+  # Default: Sonnet 4 for thorough quality analysis
+  qa_agent: claude-sonnet-4-20250514
+
+# Alternative model options for each role
+# Use these to optimize cost vs. performance based on task complexity
+alternatives:
+  orchestrator:
+    - model: claude-opus-4-20250514
+      tier: premium
+      use_cases:
+        - "Complex coordination with 10+ agents"
+        - "Multi-phase projects with intricate dependencies"
+        - "Critical production deployments"
+      cost_multiplier: 3.0
+      performance_boost: "Maximum reasoning and planning capabilities"
+
+  research_agent:
+    - model: claude-sonnet-4.5-20250514
+      tier: enhanced
+      use_cases:
+        - "Complex technical research requiring deep analysis"
+        - "Novel technology evaluation with limited documentation"
+        - "Security-critical research"
+      cost_multiplier: 1.5
+      performance_boost: "Enhanced reasoning for complex research"
+
+    - model: claude-haiku-4-20250514
+      tier: economy
+      use_cases:
+        - "Simple fact-finding tasks"
+        - "Documentation lookup"
+        - "Quick technology comparisons"
+      cost_multiplier: 0.2
+      performance_tradeoff: "Suitable only for straightforward lookups"
+
+  ux_designer_agent:
+    - model: claude-sonnet-4.5-20250514
+      tier: enhanced
+      use_cases:
+        - "Complex UX flows with multiple user personas"
+        - "Accessibility-critical design"
+        - "Enterprise-level application UX"
+      cost_multiplier: 1.5
+      performance_boost: "Superior design thinking and user empathy"
+
+  frontend_dev_agent:
+    - model: claude-sonnet-4.5-20250514
+      tier: enhanced
+      use_cases:
+        - "Complex UI state management"
+        - "Advanced component architecture"
+        - "Performance-critical frontend"
+      cost_multiplier: 1.5
+      performance_boost: "Advanced code generation and architecture"
+
+  backend_dev_agent:
+    - model: claude-sonnet-4.5-20250514
+      tier: enhanced
+      use_cases:
+        - "Complex distributed systems"
+        - "High-scale API design"
+        - "Security-critical backend"
+      cost_multiplier: 1.5
+      performance_boost: "Advanced system design capabilities"
+
+    - model: claude-opus-4-20250514
+      tier: premium
+      use_cases:
+        - "Mission-critical backend architecture"
+        - "Complex data modeling with many relationships"
+        - "Real-time systems requiring sophisticated coordination"
+      cost_multiplier: 3.0
+      performance_boost: "Maximum architecture and reasoning"
+
+  qa_agent:
+    - model: claude-haiku-4-20250514
+      tier: economy
+      use_cases:
+        - "Simple validation tasks"
+        - "Smoke testing"
+        - "Basic edge case identification"
+      cost_multiplier: 0.2
+      performance_tradeoff: "Suitable for straightforward QA tasks"
+
+# Model metadata for reference
+models_metadata:
+  claude-opus-4-20250514:
+    tier: premium
+    baseline_cost_multiplier: 3.0
+    context_window: 200000
+    strengths:
+      - "Maximum reasoning capabilities"
+      - "Complex problem solving"
+      - "Sophisticated coordination"
+
+  claude-sonnet-4.5-20250514:
+    tier: enhanced
+    baseline_cost_multiplier: 1.5
+    context_window: 200000
+    strengths:
+      - "Enhanced reasoning"
+      - "Strong code generation"
+      - "Excellent cost/performance balance"
+
+  claude-sonnet-4-20250514:
+    tier: standard
+    baseline_cost_multiplier: 1.0
+    context_window: 200000
+    strengths:
+      - "Balanced capabilities"
+      - "Cost-efficient"
+      - "Reliable performance"
+
+  claude-haiku-4-20250514:
+    tier: economy
+    baseline_cost_multiplier: 0.2
+    context_window: 200000
+    strengths:
+      - "Extremely fast"
+      - "Very cost-effective"
+      - "Good for simple tasks"
+
+# Project-level override patterns
+# Apply model overrides based on project type or naming patterns
+project_overrides:
+  # Example: Machine learning projects need enhanced research
+  - pattern: "ml-*"
+    overrides:
+      research_agent: claude-opus-4-20250514
+      backend_dev_agent: claude-sonnet-4.5-20250514
+    rationale: "ML projects require deep technical research and sophisticated backend"
+
+  # Example: Prototypes can use economy models where appropriate
+  - pattern: "*-prototype"
+    overrides:
+      qa_agent: claude-haiku-4-20250514
+    rationale: "Prototypes need fast iteration, basic QA sufficient"
+
+  # Example: Enterprise projects may need premium orchestration
+  - pattern: "enterprise-*"
+    overrides:
+      orchestrator: claude-opus-4-20250514
+      backend_dev_agent: claude-sonnet-4.5-20250514
+    rationale: "Enterprise projects need maximum reliability and sophistication"
+
+# Cost optimization guidelines
+cost_optimization:
+  strategy: "start_default_upgrade_as_needed"
+  recommendations:
+    - "Start with default Sonnet 4 models for all roles"
+    - "Monitor output quality and upgrade specific agents if needed"
+    - "Use Haiku 4 only for proven simple tasks (validation, formatting)"
+    - "Reserve Opus 4 for genuinely complex coordination or architecture"
+    - "Remember: framework uses 15x tokens vs. single-agent per Anthropic research"
+
+  budget_alerts:
+    - threshold: "10_agents_parallel"
+      message: "10+ parallel agents will consume significant tokens - verify necessity"
+    - threshold: "opus_model_used"
+      message: "Opus models are 3x cost - confirm complexity justifies premium tier"
+
+# Performance tuning
+performance_tuning:
+  parallel_execution:
+    max_concurrent_agents: 5
+    recommended_range: "3-5 agents"
+    rationale: "Per Anthropic: 3-5 parallel agents optimal, diminishing returns beyond"
+
+  tool_budgets:
+    research_agent: {min: 5, typical: 10, max: 15}
+    ux_designer_agent: {min: 3, typical: 7, max: 10}
+    frontend_dev_agent: {min: 8, typical: 12, max: 15}
+    backend_dev_agent: {min: 8, typical: 12, max: 15}
+    qa_agent: {min: 5, typical: 8, max: 12}
+
+  timeout_seconds:
+    per_agent: 300
+    total_orchestration: 900
