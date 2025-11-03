@@ -1,0 +1,655 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/your-org/subagent-orchestration/schemas/frontend-artifact.schema.json",
+  "title": "Frontend Developer Agent Artifact",
+  "description": "Schema for Frontend Developer Agent output artifacts containing component architecture, state management, routing structure, and styling approach",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["metadata", "content"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Artifact metadata for tracking and validation",
+      "required": [
+        "agent_role",
+        "schema_version",
+        "timestamp",
+        "project_id",
+        "model_used"
+      ],
+      "properties": {
+        "agent_role": {
+          "type": "string",
+          "description": "Agent role that produced this artifact",
+          "enum": ["frontend_developer"],
+          "example": "frontend_developer"
+        },
+        "agent_id": {
+          "type": "string",
+          "description": "Unique identifier for this agent instance",
+          "pattern": "^frontend-[0-9]{3,}$",
+          "example": "frontend-001"
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "Version of this schema used for validation",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "example": "1.0.0"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when artifact was created",
+          "example": "2025-01-01T12:00:00Z"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project identifier this artifact belongs to",
+          "minLength": 1,
+          "example": "blog-platform-001"
+        },
+        "model_used": {
+          "type": "string",
+          "description": "Claude model used for generation",
+          "pattern": "^claude-(opus|sonnet|haiku)-[0-9]",
+          "example": "claude-sonnet-4-20250514"
+        },
+        "tool_calls_used": {
+          "type": "integer",
+          "description": "Number of tool calls used by agent",
+          "minimum": 0,
+          "maximum": 50,
+          "example": 12
+        }
+      },
+      "additionalProperties": false
+    },
+    "content": {
+      "type": "object",
+      "description": "Frontend architecture specifications",
+      "required": ["component_architecture", "state_management", "routing_structure", "styling_approach"],
+      "properties": {
+        "component_architecture": {
+          "type": "object",
+          "description": "Component structure and organization",
+          "required": ["component_list", "relationships"],
+          "properties": {
+            "component_list": {
+              "type": "array",
+              "description": "All components in the application",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["name", "type", "responsibility"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Component name",
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "example": "ArticleList"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["page", "layout", "feature", "ui"],
+                    "description": "Component classification",
+                    "example": "feature"
+                  },
+                  "responsibility": {
+                    "type": "string",
+                    "description": "Single responsibility of this component",
+                    "minLength": 10,
+                    "maxLength": 300,
+                    "example": "Fetches and displays paginated list of articles with filtering"
+                  },
+                  "props_interface": {
+                    "type": "object",
+                    "description": "TypeScript props interface",
+                    "properties": {
+                      "required_props": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": ["name", "type"],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 50,
+                              "example": "articles"
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 3,
+                              "maxLength": 100,
+                              "example": "Article[]"
+                            },
+                            "description": {
+                              "type": "string",
+                              "maxLength": 200,
+                              "example": "Array of article objects to display"
+                            }
+                          }
+                        }
+                      },
+                      "optional_props": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": ["name", "type"],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 50,
+                              "example": "onArticleClick"
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 3,
+                              "maxLength": 100,
+                              "example": "(id: string) => void"
+                            },
+                            "default_value": {
+                              "type": "string",
+                              "maxLength": 100,
+                              "example": "undefined"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "state_requirements": {
+                    "type": "array",
+                    "description": "Local state this component manages",
+                    "items": {
+                      "type": "object",
+                      "required": ["state_name", "type", "purpose"],
+                      "properties": {
+                        "state_name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 50,
+                          "example": "currentPage"
+                        },
+                        "type": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 100,
+                          "example": "number"
+                        },
+                        "purpose": {
+                          "type": "string",
+                          "minLength": 10,
+                          "maxLength": 200,
+                          "example": "Tracks current pagination page"
+                        }
+                      }
+                    }
+                  },
+                  "children": {
+                    "type": "array",
+                    "description": "Child component names",
+                    "items": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 100
+                    },
+                    "example": ["ArticleCard", "Pagination", "FilterBar"]
+                  },
+                  "file_path": {
+                    "type": "string",
+                    "description": "Recommended file path",
+                    "minLength": 5,
+                    "maxLength": 200,
+                    "example": "src/components/features/ArticleList/ArticleList.tsx"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "relationships": {
+              "type": "array",
+              "description": "Component relationships and composition patterns",
+              "items": {
+                "type": "object",
+                "required": ["parent", "children", "relationship_type"],
+                "properties": {
+                  "parent": {
+                    "type": "string",
+                    "description": "Parent component name",
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "example": "ArticleDetailPage"
+                  },
+                  "children": {
+                    "type": "array",
+                    "description": "Child components",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 100
+                    },
+                    "example": ["ArticleHeader", "ArticleContent", "CommentSection"]
+                  },
+                  "relationship_type": {
+                    "type": "string",
+                    "enum": ["composition", "containment", "inheritance"],
+                    "description": "Type of relationship",
+                    "example": "composition"
+                  },
+                  "data_flow": {
+                    "type": "string",
+                    "description": "How data flows between components",
+                    "minLength": 10,
+                    "maxLength": 300,
+                    "example": "Parent fetches article data and passes as props to children"
+                  }
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "state_management": {
+          "type": "object",
+          "description": "State management strategy",
+          "required": ["strategy", "global_state", "local_state"],
+          "properties": {
+            "strategy": {
+              "type": "string",
+              "description": "Overall state management approach",
+              "minLength": 10,
+              "maxLength": 500,
+              "example": "Use Context API for auth state, SWR for server state (API data), and local component state (useState) for UI interactions"
+            },
+            "library": {
+              "type": "string",
+              "enum": ["context-api", "redux", "zustand", "jotai", "recoil", "mobx", "none"],
+              "description": "State management library if used",
+              "example": "context-api"
+            },
+            "global_state": {
+              "type": "array",
+              "description": "Global state structure",
+              "items": {
+                "type": "object",
+                "required": ["name", "type", "purpose", "scope"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "State slice name",
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "example": "authState"
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "TypeScript type",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "example": "{ user: User | null; isAuthenticated: boolean; isLoading: boolean }"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "description": "Why this is global state",
+                    "minLength": 10,
+                    "maxLength": 300,
+                    "example": "Authentication state needs to be accessible across entire application"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": ["app-wide", "feature-specific", "page-specific"],
+                    "description": "Scope of this state",
+                    "example": "app-wide"
+                  },
+                  "update_pattern": {
+                    "type": "string",
+                    "description": "How state is updated",
+                    "minLength": 10,
+                    "maxLength": 300,
+                    "example": "Updated via login/logout actions, persisted to localStorage"
+                  }
+                }
+              }
+            },
+            "local_state": {
+              "type": "array",
+              "description": "Common local state patterns",
+              "items": {
+                "type": "object",
+                "required": ["pattern", "use_case"],
+                "properties": {
+                  "pattern": {
+                    "type": "string",
+                    "description": "State pattern name",
+                    "minLength": 5,
+                    "maxLength": 100,
+                    "example": "Form state with validation"
+                  },
+                  "use_case": {
+                    "type": "string",
+                    "description": "When to use this pattern",
+                    "minLength": 10,
+                    "maxLength": 300,
+                    "example": "For component-level forms (login, comment, profile edit)"
+                  },
+                  "implementation": {
+                    "type": "string",
+                    "description": "How to implement",
+                    "minLength": 10,
+                    "maxLength": 500,
+                    "example": "Use React Hook Form for form state, validation, and submission handling"
+                  }
+                }
+              }
+            },
+            "server_state": {
+              "type": "object",
+              "description": "Server state management approach",
+              "properties": {
+                "library": {
+                  "type": "string",
+                  "enum": ["swr", "react-query", "apollo", "rtk-query", "none"],
+                  "description": "Data fetching library",
+                  "example": "swr"
+                },
+                "strategy": {
+                  "type": "string",
+                  "description": "Server state strategy",
+                  "minLength": 20,
+                  "maxLength": 500,
+                  "example": "Use SWR for client-side data fetching with automatic caching, revalidation, and optimistic updates"
+                },
+                "caching_approach": {
+                  "type": "string",
+                  "description": "How data is cached",
+                  "minLength": 10,
+                  "maxLength": 300,
+                  "example": "SWR caches by API endpoint key, revalidates on focus and network reconnect"
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "routing_structure": {
+          "type": "object",
+          "description": "Application routing configuration",
+          "required": ["framework", "routes"],
+          "properties": {
+            "framework": {
+              "type": "string",
+              "enum": ["nextjs-app-router", "nextjs-pages-router", "react-router", "remix"],
+              "description": "Routing framework",
+              "example": "nextjs-app-router"
+            },
+            "routes": {
+              "type": "array",
+              "description": "Route definitions",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["path", "page_component"],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Route path with parameters",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "example": "/articles/[slug]"
+                  },
+                  "page_component": {
+                    "type": "string",
+                    "description": "Page component name",
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "example": "ArticleDetailPage"
+                  },
+                  "layout": {
+                    "type": "string",
+                    "description": "Layout component",
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "example": "MainLayout"
+                  },
+                  "data_fetching": {
+                    "type": "object",
+                    "description": "Data fetching strategy for this route",
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "enum": ["SSR", "SSG", "ISR", "CSR"],
+                        "description": "Rendering method",
+                        "example": "SSG"
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Why this method was chosen",
+                        "minLength": 10,
+                        "maxLength": 300,
+                        "example": "Static generation with ISR (revalidate every 60s) for good performance and fresh content"
+                      }
+                    }
+                  },
+                  "auth_required": {
+                    "type": "boolean",
+                    "description": "Whether authentication is required",
+                    "example": false
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "description": "SEO metadata",
+                    "properties": {
+                      "title_template": {
+                        "type": "string",
+                        "example": "{article.title} | My Blog"
+                      },
+                      "description_template": {
+                        "type": "string",
+                        "example": "{article.excerpt}"
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "protected_routes": {
+              "type": "array",
+              "description": "Routes requiring authentication",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "example": ["/profile", "/dashboard", "/settings"]
+            },
+            "redirect_rules": {
+              "type": "array",
+              "description": "Redirect configurations",
+              "items": {
+                "type": "object",
+                "required": ["from", "to", "condition"],
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "description": "Source path",
+                    "example": "/dashboard"
+                  },
+                  "to": {
+                    "type": "string",
+                    "description": "Destination path",
+                    "example": "/login"
+                  },
+                  "condition": {
+                    "type": "string",
+                    "description": "When to redirect",
+                    "example": "User not authenticated"
+                  }
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "styling_approach": {
+          "type": "object",
+          "description": "Styling strategy and conventions",
+          "required": ["framework", "conventions"],
+          "properties": {
+            "framework": {
+              "type": "string",
+              "enum": ["tailwind", "css-modules", "styled-components", "emotion", "sass", "vanilla-css"],
+              "description": "CSS framework or approach",
+              "example": "tailwind"
+            },
+            "conventions": {
+              "type": "array",
+              "description": "Styling conventions and patterns",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["convention", "rationale"],
+                "properties": {
+                  "convention": {
+                    "type": "string",
+                    "description": "Styling convention",
+                    "minLength": 10,
+                    "maxLength": 300,
+                    "example": "Use Tailwind utility classes directly in JSX, avoid custom CSS except for complex animations"
+                  },
+                  "rationale": {
+                    "type": "string",
+                    "description": "Why this convention",
+                    "minLength": 10,
+                    "maxLength": 300,
+                    "example": "Keeps styles co-located with components, reduces CSS bundle size"
+                  },
+                  "example": {
+                    "type": "string",
+                    "description": "Code example",
+                    "maxLength": 500,
+                    "example": "<button className=\"px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700\">"
+                  }
+                }
+              }
+            },
+            "theme_configuration": {
+              "type": "object",
+              "description": "Theme and design tokens",
+              "properties": {
+                "colors": {
+                  "type": "object",
+                  "description": "Custom color palette",
+                  "example": {
+                    "primary": "#3B82F6",
+                    "secondary": "#10B981",
+                    "accent": "#F59E0B"
+                  }
+                },
+                "typography": {
+                  "type": "object",
+                  "description": "Font configuration",
+                  "example": {
+                    "font_family": "Inter, system-ui, sans-serif",
+                    "heading_scale": "1.25rem, 1.5rem, 2rem, 3rem"
+                  }
+                },
+                "spacing": {
+                  "type": "string",
+                  "description": "Spacing system",
+                  "example": "Use Tailwind default spacing scale (4px base unit)"
+                }
+              }
+            },
+            "responsive_strategy": {
+              "type": "string",
+              "description": "Responsive styling approach",
+              "minLength": 20,
+              "maxLength": 500,
+              "example": "Mobile-first with Tailwind responsive prefixes (sm:, md:, lg:). Test all components at 375px, 768px, 1280px breakpoints."
+            },
+            "component_variants": {
+              "type": "array",
+              "description": "Common component styling patterns",
+              "items": {
+                "type": "object",
+                "required": ["component", "variants"],
+                "properties": {
+                  "component": {
+                    "type": "string",
+                    "description": "Component name",
+                    "example": "Button"
+                  },
+                  "variants": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": ["primary", "secondary", "outline", "ghost"]
+                  }
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "performance_optimization": {
+          "type": "object",
+          "description": "Performance strategies",
+          "properties": {
+            "code_splitting": {
+              "type": "string",
+              "description": "Code splitting approach",
+              "minLength": 20,
+              "maxLength": 500,
+              "example": "Use Next.js automatic code splitting per route. Lazy load heavy components (charts, modals) with React.lazy() and Suspense."
+            },
+            "image_optimization": {
+              "type": "string",
+              "description": "Image handling strategy",
+              "minLength": 20,
+              "maxLength": 500,
+              "example": "Use Next.js Image component for automatic optimization, lazy loading, and responsive srcsets"
+            },
+            "bundle_optimization": {
+              "type": "array",
+              "description": "Bundle size optimization techniques",
+              "items": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 300
+              },
+              "example": ["Tree-shake unused Tailwind classes", "Use next-bundle-analyzer to monitor bundle size", "Avoid large dependencies like moment.js (use date-fns instead)"]
+            }
+          }
+        },
+        "testing_strategy": {
+          "type": "object",
+          "description": "Frontend testing approach",
+          "properties": {
+            "unit_tests": {
+              "type": "string",
+              "description": "Unit testing strategy",
+              "minLength": 20,
+              "maxLength": 500,
+              "example": "Use Jest + React Testing Library for component tests. Test component behavior, not implementation. Target 70-80% coverage."
+            },
+            "integration_tests": {
+              "type": "string",
+              "description": "Integration testing strategy",
+              "minLength": 20,
+              "maxLength": 500,
+              "example": "Test component integration with Context providers, routing, and data fetching with MSW (Mock Service Worker)"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

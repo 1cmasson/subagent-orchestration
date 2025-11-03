@@ -1,0 +1,128 @@
+# Project-Specific Model Configuration: Example Blog Platform
+# Version: 1.0.0
+#
+# This file overrides default models from framework/config/models.yaml
+# for this specific project based on its unique requirements.
+
+# Project Information
+project:
+  name: "Personal Blog Platform"
+  type: "web_application"
+  complexity: "standard"
+  description: "Blog platform with user authentication, article CRUD, comments, tags, and user profiles"
+
+# Model Overrides
+# Only specify models that differ from framework defaults
+# Unspecified agents will use framework/config/models.yaml defaults
+overrides:
+  # Upgrade Research Agent for authentication research
+  # Rationale: Authentication is security-critical and requires thorough
+  # investigation of OAuth providers, JWT security, RBAC patterns
+  research_agent: claude-sonnet-4.5-20250514
+
+  # Keep other agents at defaults (Sonnet 4)
+  # orchestrator: claude-sonnet-4-20250514 (default - no override needed)
+  # ux_designer_agent: claude-sonnet-4-20250514 (default)
+  # frontend_dev_agent: claude-sonnet-4-20250514 (default)
+  # backend_dev_agent: claude-sonnet-4-20250514 (default)
+  # qa_agent: claude-sonnet-4-20250514 (default)
+
+# Rationale for Overrides
+rationale:
+  research_agent: |
+    Upgrading Research Agent to Sonnet 4.5 because this project requires:
+    1. Security-critical authentication research (NextAuth.js, OAuth, JWT)
+    2. Comparison of multiple auth solutions (NextAuth.js, Auth0, Supabase)
+    3. RBAC implementation pattern investigation
+
+    Enhanced reasoning capabilities justify 1.5x cost multiplier for this
+    critical foundation decision that affects entire project security.
+
+  # Note: QA Agent could potentially be downgraded to Haiku 4 for basic
+  # validation, but keeping at Sonnet 4 default ensures comprehensive
+  # test strategy including edge cases for authentication and comments.
+
+# Cost-Benefit Analysis
+cost_analysis:
+  baseline_cost:
+    description: "All agents at Sonnet 4 (baseline)"
+    relative_cost: 1.0
+    agents:
+      orchestrator: "claude-sonnet-4.5-20250514 (1.5x)"  # Framework default
+      research: "claude-sonnet-4-20250514 (1.0x)"
+      ux: "claude-sonnet-4-20250514 (1.0x)"
+      frontend: "claude-sonnet-4-20250514 (1.0x)"
+      backend: "claude-sonnet-4-20250514 (1.0x)"
+      qa: "claude-sonnet-4-20250514 (1.0x)"
+    total_multiplier: 6.5
+
+  with_overrides:
+    description: "Research upgraded to Sonnet 4.5"
+    relative_cost: 1.08  # Approximately 8% cost increase
+    agents:
+      orchestrator: "claude-sonnet-4.5-20250514 (1.5x)"
+      research: "claude-sonnet-4.5-20250514 (1.5x)"  # UPGRADED
+      ux: "claude-sonnet-4-20250514 (1.0x)"
+      frontend: "claude-sonnet-4-20250514 (1.0x)"
+      backend: "claude-sonnet-4-20250514 (1.0x)"
+      qa: "claude-sonnet-4-20250514 (1.0x)"
+    total_multiplier: 7.0
+
+  decision: |
+    8% cost increase for enhanced research is justified given:
+    - Authentication is security-critical foundation
+    - Better research → better technology choices → lower long-term costs
+    - Sonnet 4.5 provides deeper analysis of auth security implications
+    - Cost is one-time for research phase, not recurring
+
+# Alternative Configurations (Not Used)
+#
+# Budget-Conscious Configuration:
+# Minimize costs while maintaining acceptable quality
+# alternatives:
+#   budget_conscious:
+#     orchestrator: claude-sonnet-4-20250514  # Downgrade from 4.5
+#     research_agent: claude-sonnet-4-20250514  # Keep at baseline
+#     qa_agent: claude-haiku-4-20250514  # Downgrade for simple validation
+#     estimated_cost_reduction: "25%"
+#     trade_offs:
+#       - "Less sophisticated orchestration planning"
+#       - "Good enough research for standard blog"
+#       - "Basic QA coverage, may miss edge cases"
+#
+# Premium Configuration:
+# Maximum quality for production-critical project
+# alternatives:
+#   premium:
+#     orchestrator: claude-opus-4-20250514  # Upgrade for complex coordination
+#     research_agent: claude-opus-4-20250514  # Maximum research depth
+#     backend_dev_agent: claude-sonnet-4.5-20250514  # Enhanced backend design
+#     estimated_cost_increase: "85%"
+#     use_case: "Enterprise blog with 100k+ users, regulatory compliance"
+
+# Project-Specific Notes
+notes:
+  - "This is a standard blog platform, not security-critical enterprise app"
+  - "Research Agent upgrade justified for auth foundation only"
+  - "Frontend/Backend at Sonnet 4 sufficient for blog complexity"
+  - "Monitor research output quality; can downgrade future if over-engineered"
+  - "Total orchestration cost: ~7x baseline model (vs 15x token usage per Anthropic research)"
+
+# Usage Instructions
+#
+# This configuration file is loaded by the orchestration system when
+# running orchestrations for the "example-blog" project:
+#
+#   orchestrate --project projects/example-blog/project.yaml
+#
+# The system will:
+# 1. Load framework/config/models.yaml (defaults)
+# 2. Load projects/example-blog/models.yaml (this file)
+# 3. Apply overrides from this file on top of defaults
+# 4. Use resulting model configuration for agent spawning
+#
+# To use framework defaults only (no overrides):
+#   Remove or rename this file
+#
+# To test with different models:
+#   Temporarily edit this file and re-run orchestration

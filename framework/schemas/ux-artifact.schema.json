@@ -1,0 +1,543 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/your-org/subagent-orchestration/schemas/ux-artifact.schema.json",
+  "title": "UX Designer Agent Artifact",
+  "description": "Schema for UX Designer Agent output artifacts containing user flows, wireframes, component hierarchy, and accessibility guidelines",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["metadata", "content"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Artifact metadata for tracking and validation",
+      "required": [
+        "agent_role",
+        "schema_version",
+        "timestamp",
+        "project_id",
+        "model_used"
+      ],
+      "properties": {
+        "agent_role": {
+          "type": "string",
+          "description": "Agent role that produced this artifact",
+          "enum": ["ux_designer"],
+          "example": "ux_designer"
+        },
+        "agent_id": {
+          "type": "string",
+          "description": "Unique identifier for this agent instance",
+          "pattern": "^ux-[0-9]{3,}$",
+          "example": "ux-001"
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "Version of this schema used for validation",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "example": "1.0.0"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when artifact was created",
+          "example": "2025-01-01T12:00:00Z"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project identifier this artifact belongs to",
+          "minLength": 1,
+          "example": "blog-platform-001"
+        },
+        "model_used": {
+          "type": "string",
+          "description": "Claude model used for generation",
+          "pattern": "^claude-(opus|sonnet|haiku)-[0-9]",
+          "example": "claude-sonnet-4-20250514"
+        },
+        "tool_calls_used": {
+          "type": "integer",
+          "description": "Number of tool calls used by agent",
+          "minimum": 0,
+          "maximum": 50,
+          "example": 7
+        }
+      },
+      "additionalProperties": false
+    },
+    "content": {
+      "type": "object",
+      "description": "UX design specifications",
+      "required": ["user_flows", "wireframes", "component_hierarchy", "accessibility_guidelines"],
+      "properties": {
+        "user_flows": {
+          "type": "array",
+          "description": "User journey flows through the application",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["flow_name", "steps", "actors"],
+            "properties": {
+              "flow_name": {
+                "type": "string",
+                "description": "Name of this user flow",
+                "minLength": 5,
+                "maxLength": 100,
+                "example": "User Registration and Onboarding"
+              },
+              "description": {
+                "type": "string",
+                "description": "Purpose and context of this flow",
+                "minLength": 20,
+                "maxLength": 500,
+                "example": "New users create an account, verify email, and complete profile setup"
+              },
+              "actors": {
+                "type": "array",
+                "description": "User roles involved in this flow",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 50
+                },
+                "example": ["anonymous_visitor", "new_user"]
+              },
+              "steps": {
+                "type": "array",
+                "description": "Sequential steps in the flow",
+                "minItems": 2,
+                "maxItems": 30,
+                "items": {
+                  "type": "object",
+                  "required": ["step_number", "action", "screen"],
+                  "properties": {
+                    "step_number": {
+                      "type": "integer",
+                      "description": "Step order in sequence",
+                      "minimum": 1,
+                      "example": 1
+                    },
+                    "action": {
+                      "type": "string",
+                      "description": "User action or system response",
+                      "minLength": 10,
+                      "maxLength": 300,
+                      "example": "User clicks 'Sign Up' button on homepage"
+                    },
+                    "screen": {
+                      "type": "string",
+                      "description": "Screen where action occurs",
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "example": "Homepage"
+                    },
+                    "decision_point": {
+                      "type": "boolean",
+                      "description": "Whether this step includes branching logic",
+                      "default": false,
+                      "example": false
+                    },
+                    "branches": {
+                      "type": "array",
+                      "description": "Branching paths from this step",
+                      "items": {
+                        "type": "object",
+                        "required": ["condition", "outcome"],
+                        "properties": {
+                          "condition": {
+                            "type": "string",
+                            "description": "Condition triggering this branch",
+                            "minLength": 5,
+                            "maxLength": 200,
+                            "example": "Email already registered"
+                          },
+                          "outcome": {
+                            "type": "string",
+                            "description": "What happens in this branch",
+                            "minLength": 10,
+                            "maxLength": 300,
+                            "example": "Show error message, offer password reset link"
+                          }
+                        }
+                      }
+                    },
+                    "notes": {
+                      "type": "string",
+                      "description": "Additional notes about this step",
+                      "maxLength": 500,
+                      "example": "Validate email format on client-side before submission"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "success_criteria": {
+                "type": "string",
+                "description": "How success is defined for this flow",
+                "minLength": 10,
+                "maxLength": 300,
+                "example": "User successfully creates account and reaches dashboard"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "wireframes": {
+          "type": "array",
+          "description": "Screen wireframe specifications",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": ["screen_name", "components", "interactions"],
+            "properties": {
+              "screen_name": {
+                "type": "string",
+                "description": "Name of this screen",
+                "minLength": 3,
+                "maxLength": 100,
+                "example": "Article Detail Page"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "Purpose of this screen",
+                "minLength": 10,
+                "maxLength": 300,
+                "example": "Display full article content with author info and comments"
+              },
+              "layout_structure": {
+                "type": "object",
+                "description": "Overall page layout",
+                "properties": {
+                  "header": {
+                    "type": "string",
+                    "description": "Header content description",
+                    "example": "Navigation bar with logo, search, user menu"
+                  },
+                  "main_content": {
+                    "type": "string",
+                    "description": "Main content area description",
+                    "example": "Article content in centered column, sidebar with related articles"
+                  },
+                  "footer": {
+                    "type": "string",
+                    "description": "Footer content description",
+                    "example": "Links to About, Terms, Privacy, social media icons"
+                  }
+                }
+              },
+              "components": {
+                "type": "array",
+                "description": "Components on this screen",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["component_name", "placement", "key_elements"],
+                  "properties": {
+                    "component_name": {
+                      "type": "string",
+                      "description": "Component identifier",
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "example": "ArticleHeader"
+                    },
+                    "placement": {
+                      "type": "string",
+                      "description": "Where component is positioned",
+                      "minLength": 5,
+                      "maxLength": 200,
+                      "example": "Top of main content area, full width"
+                    },
+                    "key_elements": {
+                      "type": "array",
+                      "description": "Elements within component",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 150
+                      },
+                      "example": ["Article title (H1)", "Author name and avatar", "Publish date", "Read time estimate", "Share buttons"]
+                    },
+                    "responsive_behavior": {
+                      "type": "string",
+                      "description": "How component adapts to screen sizes",
+                      "maxLength": 300,
+                      "example": "Mobile: Stack elements vertically. Tablet/Desktop: Horizontal layout with avatar left, text right"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "interactions": {
+                "type": "array",
+                "description": "User interactions on this screen",
+                "minItems": 0,
+                "items": {
+                  "type": "object",
+                  "required": ["trigger", "action", "result"],
+                  "properties": {
+                    "trigger": {
+                      "type": "string",
+                      "description": "What user does",
+                      "minLength": 5,
+                      "maxLength": 200,
+                      "example": "Click 'Share' button"
+                    },
+                    "action": {
+                      "type": "string",
+                      "description": "System response",
+                      "minLength": 5,
+                      "maxLength": 200,
+                      "example": "Open share modal with social media options"
+                    },
+                    "result": {
+                      "type": "string",
+                      "description": "Final outcome",
+                      "minLength": 5,
+                      "maxLength": 200,
+                      "example": "Article link copied to clipboard or shared to social media"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "navigation": {
+                "type": "array",
+                "description": "Navigation paths from this screen",
+                "items": {
+                  "type": "object",
+                  "required": ["link_text", "destination"],
+                  "properties": {
+                    "link_text": {
+                      "type": "string",
+                      "description": "Visible link or button text",
+                      "minLength": 1,
+                      "maxLength": 100,
+                      "example": "← Back to Articles"
+                    },
+                    "destination": {
+                      "type": "string",
+                      "description": "Where navigation leads",
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "example": "Article List Page"
+                    }
+                  }
+                }
+              },
+              "states": {
+                "type": "array",
+                "description": "Different states of this screen",
+                "items": {
+                  "type": "object",
+                  "required": ["state_name", "description"],
+                  "properties": {
+                    "state_name": {
+                      "type": "string",
+                      "enum": ["loading", "success", "error", "empty"],
+                      "example": "loading"
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "What screen shows in this state",
+                      "minLength": 10,
+                      "maxLength": 300,
+                      "example": "Show skeleton loaders for article title, content, and comments"
+                    }
+                  }
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "component_hierarchy": {
+          "type": "object",
+          "description": "Tree structure showing component relationships",
+          "required": ["root_components", "reusable_components"],
+          "properties": {
+            "root_components": {
+              "type": "array",
+              "description": "Top-level components (pages, layouts)",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["name", "type", "children"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Component name",
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "example": "ArticleDetailPage"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["page", "layout", "feature", "ui"],
+                    "description": "Component classification",
+                    "example": "page"
+                  },
+                  "responsibility": {
+                    "type": "string",
+                    "description": "What this component does",
+                    "minLength": 10,
+                    "maxLength": 300,
+                    "example": "Displays individual article with content, author info, and comments"
+                  },
+                  "children": {
+                    "type": "array",
+                    "description": "Child components",
+                    "items": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 100
+                    },
+                    "example": ["PageLayout", "ArticleHeader", "ArticleContent", "CommentSection"]
+                  }
+                }
+              }
+            },
+            "reusable_components": {
+              "type": "array",
+              "description": "Shared components used across multiple screens",
+              "items": {
+                "type": "object",
+                "required": ["name", "purpose", "used_in"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Component name",
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "example": "Button"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "description": "Component purpose",
+                    "minLength": 10,
+                    "maxLength": 300,
+                    "example": "Reusable button with variants (primary, secondary, outline)"
+                  },
+                  "used_in": {
+                    "type": "array",
+                    "description": "Where component is used",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 100
+                    },
+                    "example": ["ArticleDetailPage", "CommentForm", "LoginForm"]
+                  },
+                  "variants": {
+                    "type": "array",
+                    "description": "Component variations",
+                    "items": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 50
+                    },
+                    "example": ["primary", "secondary", "outline", "ghost"]
+                  }
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "accessibility_guidelines": {
+          "type": "array",
+          "description": "WCAG 2.1 AA compliance requirements",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["guideline", "implementation", "wcag_criterion"],
+            "properties": {
+              "guideline": {
+                "type": "string",
+                "description": "Accessibility guideline description",
+                "minLength": 10,
+                "maxLength": 300,
+                "example": "All interactive elements must be keyboard accessible"
+              },
+              "implementation": {
+                "type": "string",
+                "description": "How to implement this guideline",
+                "minLength": 20,
+                "maxLength": 500,
+                "example": "Ensure all buttons, links, and form inputs can be focused and activated with Tab and Enter/Space keys. Provide visible focus indicators."
+              },
+              "wcag_criterion": {
+                "type": "string",
+                "description": "WCAG success criterion reference",
+                "pattern": "^[0-9]\\.[0-9]\\.[0-9]+$",
+                "example": "2.1.1"
+              },
+              "level": {
+                "type": "string",
+                "enum": ["A", "AA", "AAA"],
+                "description": "WCAG conformance level",
+                "example": "AA"
+              },
+              "affected_components": {
+                "type": "array",
+                "description": "Components this applies to",
+                "items": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 100
+                },
+                "example": ["Button", "NavigationMenu", "Modal"]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "responsive_strategy": {
+          "type": "object",
+          "description": "Overall responsive design approach",
+          "properties": {
+            "approach": {
+              "type": "string",
+              "enum": ["mobile-first", "desktop-first", "adaptive"],
+              "description": "Design approach",
+              "example": "mobile-first"
+            },
+            "breakpoints": {
+              "type": "object",
+              "description": "Screen size breakpoints",
+              "properties": {
+                "mobile": {
+                  "type": "string",
+                  "example": "< 768px"
+                },
+                "tablet": {
+                  "type": "string",
+                  "example": "768px - 1024px"
+                },
+                "desktop": {
+                  "type": "string",
+                  "example": "> 1024px"
+                }
+              }
+            },
+            "key_adaptations": {
+              "type": "array",
+              "description": "Major responsive changes",
+              "items": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 200
+              },
+              "example": ["Mobile: Hamburger menu, single column layout", "Tablet: Visible sidebar, 2 columns", "Desktop: Full navigation, 3 columns"]
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

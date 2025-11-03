@@ -1,0 +1,13 @@
+# Evaluation Framework Dependencies
+# Version: 1.0.0
+
+# Core dependencies
+anthropic>=0.18.0  # Claude API for LLM-as-judge
+pyyaml>=6.0       # YAML parsing for test cases
+
+# Optional dependencies for enhanced functionality
+# Uncomment if needed:
+# markdown>=3.5     # Markdown rendering
+# jinja2>=3.1      # Template rendering for reports
+# pandas>=2.0      # Data analysis for aggregate results
+# matplotlib>=3.7  # Visualization for metrics

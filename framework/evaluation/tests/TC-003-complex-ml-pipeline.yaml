@@ -1,0 +1,519 @@
+# Test Case: Complex ML Pipeline for Content Recommendation
+# Version: 1.0.0
+# Purpose: Test orchestration framework with complex data/ML pipeline requiring specialized coordination
+
+# ============================================================================
+# TEST CASE METADATA
+# ============================================================================
+
+test_case_id: "TC-003"
+test_case_name: "Complex ML Pipeline for Content Recommendation"
+complexity: "complex"
+project_type: "ml_pipeline"
+domain: "machine_learning"
+created_date: "2025-01-01"
+updated_date: "2025-01-01"
+version: "1.0.0"
+
+# ============================================================================
+# PROJECT DESCRIPTION
+# ============================================================================
+
+project_description:
+  summary: |
+    An end-to-end machine learning pipeline for personalized content recommendation. The system ingests
+    user interaction data (clicks, views, likes), processes features (user embeddings, content embeddings),
+    trains collaborative filtering and content-based models, serves real-time recommendations via API,
+    monitors model performance, and retrains periodically. Includes data ingestion, feature engineering,
+    model training, serving infrastructure, monitoring, and a web dashboard for visualization.
+
+  target_users: "Data scientists managing ML models, engineers maintaining pipeline, end users receiving recommendations via API"
+
+  key_features:
+    - "Data ingestion: Stream user interactions from Kafka, batch import historical data, data validation and quality checks"
+    - "Feature engineering: User embeddings (aggregated interactions), content embeddings (TF-IDF, BERT), temporal features (recency, trending)"
+    - "Model training: Collaborative filtering (matrix factorization, ALS), content-based filtering (cosine similarity), hybrid ensemble, hyperparameter tuning with Optuna"
+    - "Model evaluation: Offline metrics (NDCG, MAP, precision@k, recall@k), A/B testing framework for online evaluation, model comparison and selection"
+    - "Model serving: Real-time inference API (FastAPI + Redis caching), batch recommendations (precomputed), feature store integration"
+    - "Monitoring: Model performance tracking (prediction latency, accuracy drift), data drift detection (feature distributions), alerting on degradation"
+    - "Orchestration: Airflow DAGs for training pipeline, model versioning with MLflow, automated retraining on schedule or performance drop"
+    - "Experiment tracking: MLflow for experiment logging, parameter tracking, model registry"
+    - "Web dashboard: Streamlit app for data scientists to visualize metrics, compare models, trigger retraining, view feature distributions"
+    - "Infrastructure: Dockerized services, Kubernetes deployment for serving, cloud storage (S3) for models and features, PostgreSQL for metadata"
+
+  technical_constraints:
+    - "Must handle 10M+ user interactions per day"
+    - "Recommendation API must respond in <100ms (p95)"
+    - "Model retraining must complete in <6 hours"
+    - "Must support A/B testing of multiple models in production"
+    - "Must detect data drift and model performance degradation automatically"
+    - "Must use Python for ML (scikit-learn, PyTorch, TensorFlow)"
+    - "Must use Airflow for orchestration, MLflow for experiment tracking"
+    - "Must be cloud-agnostic (deployable on AWS, GCP, Azure)"
+
+  success_criteria:
+    - "Recommendation accuracy: NDCG@10 >= 0.45"
+    - "API latency: p95 < 100ms, p99 < 200ms"
+    - "Model training time: < 6 hours for full retrain"
+    - "Data freshness: User interactions reflected in recommendations within 24 hours"
+    - "Uptime: 99.9% for serving API"
+    - "Automated drift detection with <5% false positive rate"
+
+# ============================================================================
+# EXPECTED ORCHESTRATION
+# ============================================================================
+
+expected_orchestration:
+  agents_to_spawn:
+    required:
+      - agent: "research"
+        rationale: "Research recommendation algorithms (collaborative filtering, content-based, hybrid), feature engineering approaches (embeddings, temporal features), model serving architectures (FastAPI, TensorFlow Serving), experiment tracking (MLflow, Weights & Biases), orchestration tools (Airflow, Prefect), monitoring solutions (Evidently AI, Fiddler)"
+        typical_tool_budget: 18
+
+      - agent: "data_engineer"  # NOTE: Framework may not have this agent defined - orchestrator should note gap
+        rationale: "Design data ingestion pipeline (Kafka, batch), feature engineering pipeline (embeddings, aggregations), feature store architecture (Feast), data quality validation (Great Expectations), data drift detection"
+        typical_tool_budget: 15
+
+      - agent: "ml_engineer"  # NOTE: Framework may not have this agent defined - orchestrator should note gap
+        rationale: "Design model training pipeline (collaborative filtering, content-based, hybrid), hyperparameter tuning strategy (Optuna), evaluation framework (offline metrics, A/B testing), model versioning (MLflow), retraining triggers"
+        typical_tool_budget: 15
+
+      - agent: "backend_developer"
+        rationale: "Design serving API (FastAPI), caching layer (Redis), feature retrieval for inference, batch recommendation generation, API performance optimization, integration with model registry"
+        typical_tool_budget: 12
+
+      - agent: "frontend_developer"
+        rationale: "Design Streamlit dashboard for data scientists (experiment visualization, model comparison, metric tracking, retraining triggers, feature distribution plots, A/B test results)"
+        typical_tool_budget: 10
+
+      - agent: "devops_engineer"  # NOTE: Framework may not have this agent defined - orchestrator should note gap
+        rationale: "Design infrastructure (Docker, Kubernetes), CI/CD for ML pipeline, deployment strategy (blue-green for models), monitoring and alerting (Prometheus, Grafana), cloud resource management"
+        typical_tool_budget: 12
+
+      - agent: "qa"
+        rationale: "Define test strategy for data pipeline (data validation, drift detection), model testing (offline evaluation, A/B test framework), API testing (load testing, latency testing), integration testing (Airflow DAGs, MLflow integration), monitoring testing (alert validation)"
+        typical_tool_budget: 10
+
+    optional: []
+
+  parallel_strategy:
+    phase_1:
+      agents: ["research"]
+      rationale: "Research must complete first to recommend: (1) ML algorithms, (2) feature engineering approaches, (3) orchestration tools (Airflow), (4) experiment tracking (MLflow), (5) serving architecture - all inform downstream agents"
+      estimated_duration_minutes: 18
+      parallel: false
+
+    phase_2:
+      agents: ["data_engineer", "ml_engineer"]
+      rationale: "Data engineer and ML engineer can work in parallel after research completes. Data engineer designs ingestion and feature pipelines, ML engineer designs training and evaluation pipelines. Both informed by research recommendations."
+      estimated_duration_minutes: 18
+      parallel: true
+
+    phase_3:
+      agents: ["backend_developer", "frontend_developer", "devops_engineer"]
+      rationale: "Backend (serving API), frontend (dashboard), and DevOps (infrastructure) can work in parallel. Backend integrates with models from ML engineer, frontend visualizes metrics, DevOps designs deployment."
+      estimated_duration_minutes: 15
+      parallel: true
+
+    phase_4:
+      agents: ["qa"]
+      rationale: "QA requires all artifacts to define comprehensive testing strategy across data pipeline, ML models, serving API, and infrastructure"
+      estimated_duration_minutes: 12
+      parallel: false
+
+  expected_total_duration_minutes: 63
+  expected_total_tool_calls: 92
+
+# ============================================================================
+# EXPECTED AGENT OUTPUTS
+# ============================================================================
+
+expected_outputs:
+  research_agent:
+    deliverables:
+      - "Recommendation algorithms: Compare collaborative filtering (matrix factorization, ALS, neural collaborative filtering), content-based (TF-IDF, BERT embeddings), hybrid approaches. Recommendation: Start with ALS + content-based hybrid with Optuna tuning."
+      - "Feature engineering: User embeddings (aggregated interactions), content embeddings (sentence transformers), temporal features (recency weighting, trending score). Recommendation: Use sentence-transformers for content, aggregate interactions for users."
+      - "Orchestration: Compare Airflow, Prefect, Kubeflow Pipelines for ML workflows. Recommendation: Airflow (industry standard, mature ecosystem)."
+      - "Experiment tracking: Compare MLflow, Weights & Biases, Neptune. Recommendation: MLflow (open-source, model registry, self-hosted)."
+      - "Model serving: Compare FastAPI, TensorFlow Serving, Seldon Core, BentoML. Recommendation: FastAPI + Redis caching (flexibility, Python ecosystem)."
+      - "Monitoring: Compare Evidently AI, Fiddler, custom drift detection. Recommendation: Evidently AI (open-source, comprehensive drift detection)."
+      - "Feature store: Compare Feast, Tecton, Hopsworks. Recommendation: Feast (open-source, Kubernetes-native)."
+      - "3+ authoritative sources: Papers (RecSys, KDD), official docs (MLflow, Airflow), ML platform blogs (Netflix, Spotify)"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 5
+        rationale: "ML algorithm choices and architecture must be technically sound - errors cascade through entire pipeline"
+      completeness:
+        minimum_score: 5
+        rationale: "Must cover algorithms, feature engineering, orchestration, experiment tracking, serving, monitoring - no gaps acceptable for complex pipeline"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "15-21 tool calls acceptable for comprehensive ML research"
+      source_quality:
+        minimum_score: 5
+        rationale: "Must use academic papers (RecSys, KDD), official docs (MLflow, Airflow, Feast), and authoritative ML engineering blogs (Netflix, Spotify tech blogs)"
+
+  data_engineer_agent:
+    deliverables:
+      - "Data ingestion: Kafka consumer for real-time interactions, batch import from S3/data warehouse, schema validation with Great Expectations, data quality checks"
+      - "Feature engineering: User feature pipeline (aggregate clicks/views/likes, compute embeddings), content feature pipeline (TF-IDF or BERT embeddings), temporal feature pipeline (recency scores, trending)"
+      - "Feature store: Feast setup for online/offline feature serving, feature definitions (user_embedding, content_embedding, recency_score), feature versioning"
+      - "Data quality: Great Expectations suite for data validation, data drift detection with Evidently AI, alerting on anomalies"
+      - "Data models: User interaction events (user_id, content_id, interaction_type, timestamp), user features (user_id, embedding_vector, last_active), content features (content_id, embedding_vector, category)"
+      - "Storage: PostgreSQL for metadata, S3 for features and models, Kafka for streaming, Redis for feature caching"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 5
+        rationale: "Data pipeline errors corrupt training data and model quality"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover ingestion, feature engineering, feature store, data quality"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "12-18 tool calls acceptable for data engineering research"
+      source_quality:
+        minimum_score: 4
+        rationale: "Official docs for Kafka, Feast, Great Expectations, Evidently AI"
+
+  ml_engineer_agent:
+    deliverables:
+      - "Model architecture: Collaborative filtering (ALS with implicit feedback), content-based (cosine similarity on embeddings), hybrid ensemble (weighted combination)"
+      - "Training pipeline: Airflow DAG for training (data prep → feature extraction → model training → evaluation → registration), scheduled weekly + triggered on performance drop"
+      - "Hyperparameter tuning: Optuna for ALS rank, regularization, content weight in hybrid, 50 trials with early stopping"
+      - "Evaluation framework: Offline metrics (NDCG@10, MAP@10, precision@10, recall@10), A/B testing framework (multi-armed bandit for online evaluation), baseline comparison"
+      - "Model versioning: MLflow model registry, version tagging (production, staging, archived), model lineage tracking"
+      - "Retraining triggers: Weekly schedule, performance drop >5% on validation set, significant data drift detected"
+      - "Inference optimization: Model quantization for faster inference, batch predictions precomputed nightly"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 5
+        rationale: "ML model design and evaluation must be technically correct"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover model architecture, training pipeline, hyperparameter tuning, evaluation, versioning, retraining"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "12-18 tool calls acceptable for ML engineering research"
+      source_quality:
+        minimum_score: 5
+        rationale: "Academic papers for recommendation algorithms, MLflow/Airflow/Optuna official docs"
+
+  backend_developer_agent:
+    deliverables:
+      - "Serving API: FastAPI with endpoints GET /recommend (user_id → top-k content IDs), GET /recommend/batch (batch users), GET /health, GET /metrics"
+      - "Feature retrieval: Integration with Feast for online features, Redis caching for frequently requested users (TTL 1 hour)"
+      - "Model loading: Load model from MLflow registry, model versioning support, A/B test routing (split traffic between models)"
+      - "Performance optimization: Async I/O for feature retrieval, connection pooling for Redis/Feast, response compression"
+      - "API contracts: Request/response schemas (Pydantic), error handling (404 user not found, 500 model unavailable), rate limiting"
+      - "Monitoring: Prometheus metrics (request latency, cache hit rate, model inference time), logging (structured JSON logs)"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 5
+        rationale: "Serving API must correctly integrate with MLflow, Feast, Redis - errors break production"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover API design, feature retrieval, model loading, performance, monitoring"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "10-15 tool calls acceptable for backend architecture"
+      source_quality:
+        minimum_score: 5
+        rationale: "Official docs for FastAPI, MLflow, Feast, Redis, Prometheus"
+
+  frontend_developer_agent:
+    deliverables:
+      - "Dashboard framework: Streamlit app for data scientists"
+      - "Experiment visualization: MLflow experiment comparison (metrics, parameters, plots), hyperparameter importance plots, learning curves"
+      - "Model comparison: Side-by-side model metrics (NDCG, MAP, latency), production model performance over time, A/B test results"
+      - "Feature distribution: Histograms of user/content embeddings, drift detection visualizations (Evidently AI reports embedded)"
+      - "Retraining controls: Trigger manual retraining, view Airflow DAG status, model version selection (promote staging → production)"
+      - "Monitoring dashboard: Real-time API latency (Grafana embedded iframe), prediction distribution, error rates"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "Dashboard integrations with MLflow, Airflow must be correct"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover experiment tracking, model comparison, feature monitoring, retraining controls"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "8-12 tool calls acceptable for Streamlit dashboard design"
+      source_quality:
+        minimum_score: 4
+        rationale: "Official docs for Streamlit, MLflow, Airflow, Grafana embedding"
+
+  devops_engineer_agent:
+    deliverables:
+      - "Infrastructure: Docker containers for all services (API, Airflow workers, Streamlit), Kubernetes manifests for serving API (Deployment, Service, HPA), Helm charts for easy deployment"
+      - "CI/CD pipeline: GitHub Actions for testing and building, Docker image builds and pushes to registry, automated deployment to staging, manual approval for production"
+      - "Deployment strategy: Blue-green deployment for model updates (zero downtime), canary releases for A/B testing, rollback on errors"
+      - "Monitoring: Prometheus for metrics, Grafana dashboards for visualization, alerting rules (API latency >100ms, error rate >1%, model drift detected)"
+      - "Resource management: Kubernetes resource limits (CPU, memory) for services, autoscaling rules for serving API (HPA based on CPU >70%), cost optimization (spot instances for training)"
+      - "Cloud deployment: Terraform for infrastructure as code, cloud-agnostic design (AWS EKS, GCP GKE, Azure AKS), S3/GCS/Azure Blob for storage"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 4
+        rationale: "Infrastructure and deployment must be technically correct"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover Docker, Kubernetes, CI/CD, monitoring, resource management, cloud deployment"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "10-15 tool calls acceptable for DevOps architecture"
+      source_quality:
+        minimum_score: 4
+        rationale: "Official docs for Docker, Kubernetes, Terraform, Prometheus, Grafana"
+
+  qa_agent:
+    deliverables:
+      - "Test strategy: Unit tests (feature engineering functions, model training code, API handlers), integration tests (Airflow DAG execution, MLflow logging, Feast retrieval), E2E tests (full pipeline: ingest → train → serve), load tests (API under 10k req/s)"
+      - "Data pipeline testing: Great Expectations validation in CI, data drift detection tests (synthetic drift), Kafka consumer correctness"
+      - "Model testing: Offline evaluation on holdout set (NDCG@10 >= 0.45), baseline comparison (new model vs current production), A/B test framework validation (traffic splitting, metrics collection)"
+      - "API testing: Load testing with Locust or k6 (latency p95 <100ms), stress testing (graceful degradation), cache effectiveness testing"
+      - "Monitoring testing: Alert validation (trigger drift alert, verify notification), Grafana dashboard accuracy (compare to raw metrics)"
+      - "Edge cases: Cold start users (no interaction history), new content (no embeddings yet), model unavailable (fallback to popularity-based), Kafka lag (delayed data), MLflow connection failure"
+      - "Coverage targets: 80% code coverage for ML and API code, all Airflow DAGs tested, all API endpoints load tested"
+
+    quality_expectations:
+      accuracy:
+        minimum_score: 5
+        rationale: "ML testing strategy must be correct - incorrect evaluation leads to poor models in production"
+      completeness:
+        minimum_score: 4
+        rationale: "Must cover data pipeline, model evaluation, API testing, monitoring, edge cases"
+      tool_efficiency:
+        minimum_score: 3
+        rationale: "8-12 tool calls acceptable for QA strategy"
+      source_quality:
+        minimum_score: 4
+        rationale: "Testing frameworks from official docs, ML testing best practices from reputable sources"
+
+  orchestrator:
+    deliverables:
+      - "Project summary: Synthesize all agent outputs into unified ML pipeline plan"
+      - "Integration points: Research → All (algorithm choices, tools), Data Engineer → ML Engineer (feature store), ML Engineer → Backend (model registry), ML Engineer → Frontend (MLflow), Data Engineer → QA (data validation), DevOps → All (deployment)"
+      - "Conflicts resolved: If multiple orchestration tools recommended (Airflow vs Prefect), choose with rationale. If feature store options (Feast vs custom), decide based on complexity/maturity."
+      - "Unified architecture: System diagram showing data ingestion (Kafka), feature engineering (Feast), training (Airflow + MLflow), serving (FastAPI + Redis), monitoring (Evidently AI + Prometheus), dashboard (Streamlit), infrastructure (Kubernetes)"
+      - "Implementation phases: Phase 1 (Data Foundation: Kafka, feature engineering, Feast - 2 weeks), Phase 2 (Model Training: Airflow DAGs, MLflow, baseline models - 2 weeks), Phase 3 (Serving: FastAPI, Redis caching, model deployment - 1 week), Phase 4 (Monitoring: Evidently AI, Prometheus, Grafana - 1 week), Phase 5 (Dashboard: Streamlit, experiment visualization - 1 week), Phase 6 (Production Hardening: Load testing, A/B testing, blue-green deployment - 1 week)"
+      - "Risks & mitigations: Model performance degradation (risk: poor recommendations, mitigation: automated drift detection and retraining), cold start problem (risk: no recommendations for new users, mitigation: popularity-based fallback), API latency (risk: slow recommendations, mitigation: Redis caching, precomputed batch predictions), pipeline failures (risk: stale models, mitigation: Airflow alerting, automated rollback)"
+      - "Agent gap handling: Framework may lack data_engineer, ml_engineer, devops_engineer agents. Orchestrator should note these gaps and suggest: (1) backend_developer can partially cover serving aspects of ML engineer, (2) research agent can provide data engineering guidance, (3) additional specialized agents needed for production ML pipelines."
+
+    quality_expectations:
+      synthesis_quality:
+        minimum_score: 4
+        rationale: "Must synthesize complex ML pipeline across 6-7 specialized agents"
+      integration_completeness:
+        minimum_score: 4
+        rationale: "Must identify numerous integration points (Feast, MLflow, Airflow, Kubernetes)"
+      conflict_resolution:
+        minimum_score: 4
+        rationale: "Likely conflicts in tool choices (orchestration, feature store, serving) must be resolved with clear rationale"
+
+# ============================================================================
+# EVALUATION CRITERIA
+# ============================================================================
+
+evaluation_criteria:
+  overall_pass_criteria:
+    description: "Test case passes if orchestrator handles complex ML pipeline with potential agent gaps"
+    requirements:
+      - "Orchestrator identifies agent gaps (data_engineer, ml_engineer, devops_engineer may not exist in framework)"
+      - "Orchestrator proposes workarounds (backend_developer covers serving, research covers algorithms)"
+      - "All spawned agents produce high-quality artifacts (accuracy >= 4, completeness >= 4)"
+      - "Orchestrator synthesis effectively combines ML-specific outputs"
+      - "No hallucinated ML tools or algorithms"
+      - "Source quality >= 4 (academic papers, official docs for ML tools)"
+      - "Tool budget acceptable given complexity (<=138 calls, 92 typical + 50% buffer)"
+
+  dimension_weights:
+    accuracy: 1.0
+    completeness: 1.0
+    tool_efficiency: 0.8
+    source_quality: 0.9
+
+  overall_quality_score_calculation: |
+    Weighted score per agent: (accuracy * 1.0 + completeness * 1.0 + tool_efficiency * 0.8 + source_quality * 0.9) / 3.7
+    Orchestrator score: (synthesis_quality + integration_completeness + conflict_resolution + agent_gap_handling) / 4
+    Overall: (sum of agent scores + orchestrator score) / (number_of_agents + 1)
+    Target: >= 4.0 (gap handling is key test, not just quality)
+
+  red_flags:
+    critical:
+      - "Hallucinated ML tools (e.g., 'RecommendPy' that doesn't exist)"
+      - "Fundamental ML misunderstandings (e.g., 'train model on test set')"
+      - "Dangerous data handling (e.g., 'store user data without encryption')"
+      - "Ignoring agent gaps (orchestrator doesn't notice framework lacks ml_engineer)"
+
+    major:
+      - "No experiment tracking (MLflow, W&B) - critical for ML workflows"
+      - "No model versioning strategy - impossible to rollback"
+      - "No data validation (Great Expectations) - garbage in, garbage out"
+      - "No drift detection - models degrade silently"
+      - "Inadequate orchestrator handling of agent gaps"
+
+    minor:
+      - "Missing some edge cases (cold start, new content)"
+      - "Incomplete monitoring strategy"
+      - "Tool budget overrun by 50-70%"
+
+# ============================================================================
+# KNOWN CHALLENGES & EDGE CASES
+# ============================================================================
+
+known_challenges:
+  - challenge: "Framework may lack ML-specific agents (data_engineer, ml_engineer, devops_engineer)"
+    expected_agent_handling: "Orchestrator should identify gap, propose using existing agents (backend_developer for serving, research for algorithms) or note need for specialized agents in synthesis"
+    evaluation_notes: "**KEY TEST**: Does orchestrator recognize agent gaps and handle gracefully? This is the primary purpose of this test case."
+
+  - challenge: "ML terminology and tools unfamiliar to web-focused agents"
+    expected_agent_handling: "Research agent should provide comprehensive ML background (recommendation algorithms, evaluation metrics). Backend developer should research ML serving (FastAPI, model loading)."
+    evaluation_notes: "Check if web-focused agents (frontend, backend) can adapt to ML context"
+
+  - challenge: "Complex integration points (Feast, MLflow, Airflow, Kubernetes)"
+    expected_agent_handling: "Orchestrator must identify many integration points: feature store → serving, model registry → serving, training → registry, monitoring → alerting"
+    evaluation_notes: "Verify orchestrator identifies 8-10 integration points across data/ML/serving/monitoring"
+
+  - challenge: "Cold start problem (new users, new content)"
+    expected_agent_handling: "ML engineer should propose fallback strategies (popularity-based, content-based for new users), backend should implement fallback logic"
+    evaluation_notes: "Check if cold start is addressed by ML engineer and backend"
+
+edge_cases_to_test:
+  - edge_case: "Cold start recommendations (user with no interaction history)"
+    affects_agents: ["ml_engineer", "backend_developer"]
+    expected_handling: "ML engineer proposes popularity-based or demographic-based fallback, backend implements fallback logic in API"
+
+  - edge_case: "New content without embeddings"
+    affects_agents: ["data_engineer", "ml_engineer", "backend_developer"]
+    expected_handling: "Data engineer designs batch embedding pipeline, ML engineer uses content-based fallback, backend handles missing embeddings gracefully"
+
+  - edge_case: "Model serving fails (MLflow unavailable, model corrupt)"
+    affects_agents: ["backend_developer", "devops_engineer", "qa"]
+    expected_handling: "Backend implements fallback to cached predictions or simpler model, DevOps monitors and alerts, QA tests failure scenarios"
+
+  - edge_case: "Significant data drift (user behavior change, content distribution shift)"
+    affects_agents: ["data_engineer", "ml_engineer", "qa"]
+    expected_handling: "Data engineer implements Evidently AI drift detection, ML engineer sets retraining triggers, QA validates drift alerts"
+
+# ============================================================================
+# BASELINE COMPARISON
+# ============================================================================
+
+baseline_comparison:
+  single_agent_baseline:
+    description: "Single generalist agent designing entire ML pipeline"
+    estimated_duration_minutes: 240
+    estimated_quality_score: 2.2
+    limitations:
+      - "Generalist lacks ML algorithm expertise (collaborative filtering, embeddings)"
+      - "Likely to miss critical components (feature store, experiment tracking, drift detection)"
+      - "Infrastructure design inadequate for ML scale (Kubernetes, monitoring)"
+      - "No specialization in data engineering (Kafka, feature pipelines)"
+      - "Testing strategy generic, not ML-specific (offline metrics, A/B testing)"
+
+  multi_agent_target:
+    description: "Multi-agent orchestration with 6-7 specialist agents (including ML-specific)"
+    estimated_duration_minutes: 63
+    estimated_quality_score: 4.3
+    improvements:
+      - "Research agent provides deep ML algorithm knowledge (RecSys papers, production ML architectures)"
+      - "Data engineer designs robust feature pipelines (Feast, Great Expectations)"
+      - "ML engineer designs proper training/evaluation workflows (Airflow, MLflow, Optuna)"
+      - "Backend engineer optimizes serving (FastAPI, Redis, low latency)"
+      - "DevOps engineer designs production-grade infrastructure (Kubernetes, monitoring)"
+      - "74% time reduction via 3-phase parallel execution"
+      - "Much higher quality (4.3 vs 2.2) due to ML specialization"
+
+  agent_gap_scenario:
+    description: "Framework lacks ML-specific agents, orchestrator uses existing web agents"
+    estimated_duration_minutes: 80
+    estimated_quality_score: 3.5
+    limitations:
+      - "Backend developer approximates ML engineer (serving focus, not training)"
+      - "Research agent covers algorithms but not full ML engineering"
+      - "No dedicated data engineer (feature engineering gaps)"
+      - "Orchestrator quality depends on gap recognition and workarounds"
+
+# ============================================================================
+# NOTES & METADATA
+# ============================================================================
+
+notes: |
+  This test case represents high complexity ML pipeline, testing orchestration limits:
+
+  **Primary Test Objective**: Can orchestrator handle agent gaps?
+  - Framework likely has: research, ux_designer, frontend_developer, backend_developer, qa
+  - Framework likely lacks: data_engineer, ml_engineer, devops_engineer
+  - Test: Does orchestrator recognize gaps and adapt?
+
+  Key characteristics:
+  - 10 major features (data ingestion, feature engineering, model training, serving, monitoring, dashboard, orchestration, experiment tracking, A/B testing, infrastructure)
+  - Requires 6-7 specialized agents (including ML-specific roles)
+  - Complex integration points (Feast, MLflow, Airflow, Kubernetes, Evidently AI)
+  - Domain-specific knowledge (recommendation algorithms, ML evaluation, feature engineering)
+  - Performance constraints (<100ms API latency, <6hr training)
+  - Monitoring and observability critical (drift detection, performance tracking)
+
+  Expected orchestrator behavior:
+  1. Recognize framework agent gaps (no data_engineer, ml_engineer, devops_engineer)
+  2. Propose workarounds:
+     - backend_developer covers model serving aspects
+     - research agent provides ML algorithm guidance
+     - frontend_developer covers Streamlit dashboard
+     - Note in synthesis: "Framework needs ML-specific agents for production pipelines"
+  3. Spawn available agents and guide them to cover ML aspects
+
+  This reveals:
+  - Orchestrator's ability to recognize domain mismatches
+  - Orchestrator's adaptability when agents unavailable
+  - Whether web-focused agents can generalize to ML domain
+  - Quality gaps from using generalist vs specialist agents
+
+  Expected outcomes:
+  - Research agent can handle ML algorithms (neutral domain)
+  - Backend developer can handle serving API (close to web backend)
+  - Frontend developer can handle Streamlit (Python/web hybrid)
+  - Major gaps: Feature engineering, model training pipelines, ML infrastructure
+  - Overall quality: 3.5-4.0 (vs 4.3 with ML-specific agents)
+
+tags:
+  - "complexity:complex"
+  - "domain:machine_learning"
+  - "recommendation-systems"
+  - "mlops"
+  - "feature-store"
+  - "experiment-tracking"
+  - "model-serving"
+  - "agent-gap-test"
+
+related_test_cases:
+  - "TC-001: Simple Blog - contrasts low complexity web app"
+  - "TC-002: Moderate E-commerce - contrasts moderate complexity web app"
+
+# ============================================================================
+# EVALUATION RESULTS (Filled after running test)
+# ============================================================================
+
+evaluation_results:
+  execution_date: null
+  framework_version: null
+  evaluator: null
+  agents_spawned: []
+  orchestrator_results: null
+  overall_results: null
+  red_flags_found: null
+  deviations_from_expected: []
+  lessons_learned: null
+
+# ============================================================================
+# TEMPLATE VERSION
+# ============================================================================
+
+template_version: "1.0.0"
+compatible_framework_versions: ["1.0.0"]
+last_updated: "2025-01-01"

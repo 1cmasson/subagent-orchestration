@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://subagent-orchestration.dev/schemas/research-artifact/v1.0.0",
+  "title": "Research Agent Artifact Schema",
+  "description": "Structured output from Research Agent containing findings, sources, and recommendations",
+  "type": "object",
+  "required": ["metadata", "content"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["agent_role", "schema_version", "timestamp", "project_id", "model_used"],
+      "properties": {
+        "agent_role": {"type": "string", "const": "research"},
+        "schema_version": {"type": "string", "const": "v1.0.0"},
+        "timestamp": {"type": "string", "format": "date-time"},
+        "project_id": {"type": "string"},
+        "model_used": {"type": "string", "enum": ["claude-opus-4-20250514", "claude-sonnet-4.5-20241022", "claude-sonnet-4-20250514", "claude-haiku-4-20250228"]}
+      }
+    },
+    "content": {
+      "type": "object",
+      "required": ["summary", "sources", "recommendations"],
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 100,
+          "description": "High-level summary of research findings (minimum 100 characters)"
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 3,
+          "description": "List of authoritative sources consulted",
+          "items": {
+            "type": "object",
+            "required": ["title", "url", "relevance", "key_findings"],
+            "properties": {
+              "title": {"type": "string"},
+              "url": {"type": "string", "format": "uri"},
+              "relevance": {"type": "string", "enum": ["high", "medium", "low"]},
+              "key_findings": {"type": "string"}
+            }
+          }
+        },
+        "recommendations": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Actionable recommendations based on research",
+          "items": {
+            "type": "object",
+            "required": ["recommendation", "rationale", "priority"],
+            "properties": {
+              "recommendation": {"type": "string"},
+              "rationale": {"type": "string"},
+              "priority": {"type": "string", "enum": ["high", "medium", "low"]},
+              "alternatives_considered": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          }
+        },
+        "technologies_evaluated": {
+          "type": "array",
+          "description": "Technologies/libraries/frameworks researched",
+          "items": {
+            "type": "object",
+            "required": ["name", "category", "assessment"],
+            "properties": {
+              "name": {"type": "string"},
+              "category": {"type": "string"},
+              "assessment": {"type": "string", "enum": ["recommended", "conditional", "not_recommended"]},
+              "pros": {"type": "array", "items": {"type": "string"}},
+              "cons": {"type": "array", "items": {"type": "string"}},
+              "use_cases": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    }
+  }
+}
